@@ -53,9 +53,13 @@ jobs:
               html = html[:pos] + tag + "\n" + html[pos:]
 
           # Prefer the cloud catalog before parsing the large embedded product/image payload.
-          needle = "            const productsText = productsNode ? productsNode.textContent : '[]';"
+          needles = [
+              "            let productsText = productsNode ? productsNode.textContent : '[]';",
+              "            const productsText = productsNode ? productsNode.textContent : '[]';"
+          ]
+          needle = next((candidate for candidate in needles if candidate in html), None)
           if "window.__synergyCloudCatalogPromise" not in html:
-              if needle not in html:
+              if needle is None:
                   for term in ["defaultRawProducts", "initCatalogApp", "DOMContentLoaded", "productsNode", "catalogPayload", "function init"]:
                       pos = html.find(term)
                       print("DEBUG", term, pos, repr(html[max(0, pos-350):pos+1100] if pos >= 0 else ""))
