@@ -82,6 +82,13 @@ grant insert, update, delete on public.catalog_state to authenticated;
 grant select on public.catalog_admins to authenticated;
 grant select, insert, update, delete on storage.objects to anon, authenticated;
 
+-- Admin account requested by the site owner.
+-- This inserts the admin automatically if this email already exists in auth.users.
+insert into public.catalog_admins (user_id)
+select id from auth.users
+where lower(email) = lower('essa332211@gmail.com')
+on conflict (user_id) do nothing;
+
 -- After creating the admin user in Authentication > Users, run separately:
 -- Replace the email with the exact email of the admin account.
 -- insert into public.catalog_admins (user_id)
