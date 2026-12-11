@@ -52,96 +52,24 @@ jobs:
               pos = html.lower().rfind("</body>")
               html = html[:pos] + tag + "\n" + html[pos:]
 
-          # Prefer the cloud catalog before parsing the large embedded product/image payload.
-          needles = [
-              "            let productsText = productsNode ? productsNode.textContent : '[]';",
-              "            const productsText = productsNode ? productsNode.textContent : '[]';"
-          ]
-          needle = next((candidate for candidate in needles if candidate in html), None)
+          # Prefer the canonical catalog_state snapshot after any legacy catalog_data fallback,
+          # but before the payload is parsed or the first catalog render occurs.
+          needle = "            const parseOnMain = () => {"
           if "window.__synergyCloudCatalogPromise" not in html:
-              if needle is None:
-                  for term in ["defaultRawProducts", "initCatalogApp", "DOMContentLoaded", "productsNode", "catalogPayload", "function init"]:
+              if needle not in html:
+                  for term in ["defaultRawProducts", "initCatalogApp", "productsNode", "parseOnMain", "catalog_data"]:
                       pos = html.find(term)
                       print("DEBUG", term, pos, repr(html[max(0, pos-350):pos+1100] if pos >= 0 else ""))
-                  raise SystemExit("Could not find catalog startup loader in site/index.html")
-              injection = needle + """
-          
-                      // Use the latest published catalog before rendering any embedded fallback data.
+                  raise SystemExit("Could not find catalog payload parser in site/index.html")
+              injection = """            // Use the latest admin-published catalog_state snapshot as the final source of truth.
                       const cloudProducts = window.__synergyCloudCatalogPromise
                           ? await window.__synergyCloudCatalogPromise : null;
                       if (Array.isArray(cloudProducts) && cloudProducts.length) {
-                          defaultRawProducts = cloudProducts;
-                          __SYNERGY_IMG_POOL__ = {};
-                          __hydrateSharedImgs(defaultRawProducts);
-                          if (poolNode) poolNode.textContent = '';
-                          if (productsNode) productsNode.textContent = '';
-                          return;
-                      }"""
-              html = html.replace(needle, injection, 1)
+                          productsText = JSON.stringify(cloudProducts);
+                      }
 
-          # Delay the first catalog render until localStorage/IndexedDB recovery finishes.
-          old_render = """            try { setupLightboxSwipe(); } catch (e) { console.error(e); }
-            try { buildCompanyTabs(); } catch (e) { console.error(e); }
-            try {
-                renderCatalog();
-            } catch (e) {
-                console.error('renderCatalog error:', e);
-                const grid = document.getElementById('productsGrid');
-                if (grid) grid.innerHTML = '';
-            }
-            try { updateHubTotals(); } catch (e) { console.error(e); }
-
-            if (shouldForceRestoreDefault) {
-                if (isNewFileBuild) {
-                    saveProductsList(true);
-                }
-                return;
-            }"""
-          new_render = """            try { setupLightboxSwipe(); } catch (e) { console.error(e); }
-
-            // Wait for the latest local/IndexedDB catalog before the first visible render.
-            if (shouldForceRestoreDefault) {
-                if (isNewFileBuild) {
-                    saveProductsList(true);
-                }
-                try { buildCompanyTabs(); } catch (e) { console.error(e); }
-                try { renderCatalog(); } catch (e) {
-                    console.error('renderCatalog error:', e);
-                    const grid = document.getElementById('productsGrid');
-                    if (grid) grid.innerHTML = '';
-                }
-                try { updateHubTotals(); } catch (e) { console.error(e); }
-                return;
-            }"""
-          if old_render in html:
-              html = html.replace(old_render, new_render, 1)
-          elif "Wait for the latest local/IndexedDB catalog before the first visible render." not in html:
-              raise SystemExit("Could not safely locate the initial render block in site/index.html")
-
-          old_tail = """                applySavedHiddenIds();
-                normalizeAndRestoreOrders();
-                buildCompanyTabs();
-                renderCatalog();
-                updateHubTotals();
-            }
-        }"""
-          new_tail = """                applySavedHiddenIds();
-                normalizeAndRestoreOrders();
-            }
-
-            // Render once, after the newest saved catalog has been selected.
-            try { buildCompanyTabs(); } catch (e) { console.error(e); }
-            try { renderCatalog(); } catch (e) {
-                console.error('renderCatalog error:', e);
-                const grid = document.getElementById('productsGrid');
-                if (grid) grid.innerHTML = '';
-            }
-            try { updateHubTotals(); } catch (e) { console.error(e); }
-        }"""
-          if old_tail in html:
-              html = html.replace(old_tail, new_tail, 1)
-          elif "Render once, after the newest saved catalog has been selected." not in html:
-              raise SystemExit("Could not safely locate the final catalog render block in site/index.html")
+              """
+              html = html.replace(needle, injection + needle, 1)
 
           page.write_text(html, encoding="utf-8")
           PY
