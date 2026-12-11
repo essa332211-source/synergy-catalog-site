@@ -12,7 +12,8 @@ button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;ba
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.muted{color:#64748b;font-size:13px}.status{padding:10px;border-radius:9px;background:#eff6ff;color:#1e40af;margin-top:8px;white-space:pre-wrap}
 .layout{display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,2fr);gap:14px}.items{max-height:65vh;overflow:auto}.item{display:block;width:100%;text-align:right;background:#f8fafc;margin:4px 0;border:1px solid #e2e8f0}.item.active{border-color:#0f766e;background:#ccfbf1}
 @media(max-width:700px){.layout{grid-template-columns:1fr}.items{max-height:30vh}textarea{min-height:250px}}
-</style></head>
+</style><script src="./supabase-config.js?v=20261211"></script>
+</head>
 <body>
 <header><h1>لوحة إدارة كتالوج سينرجي</h1><p>إدارة المواد المنشورة على الموقع — الصلاحية محصورة بحساب المدير</p></header>
 <main>
@@ -26,8 +27,10 @@ button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;ba
 </main>
 <script>
 (()=>{'use strict';
-const URL='https://bxnthcgjqmfsbclgnohc.supabase.co';
-const KEY='sb_publishable_Uz4sLkMCZQACedWAHDoTmg_rSTxwt1e';
+const CONFIG=window.SUPABASE_CONFIG;
+if(!CONFIG?.url||!CONFIG?.publishableKey){say('loginStatus','إعداد الاتصال غير مكتمل: تعذر تحميل supabase-config.js. حدّث الصفحة بعد اكتمال النشر.');return;}
+const URL=CONFIG.url.replace(/\\/$/,'');
+const KEY=CONFIG.publishableKey;
 const BUCKET='synergy-catalog';
 let session=null,products=[],selected=-1,updatedAt='';
 const $=id=>document.getElementById(id);
