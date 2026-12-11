@@ -186,7 +186,7 @@
       if (!Array.isArray(products) || !products.length) return null;
       return products;
     }),
-    new Promise(resolve => setTimeout(() => resolve(null), 1800))
+    new Promise(resolve => setTimeout(() => resolve(null), 7000))
   ]).catch(error => {
     console.warn('Supabase catalog startup fallback:', error.message);
     return null;
