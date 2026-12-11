@@ -51,7 +51,28 @@ jobs:
                   raise SystemExit("index.html has no closing body tag")
               pos = html.lower().rfind("</body>")
               html = html[:pos] + tag + "\n" + html[pos:]
-              page.write_text(html, encoding="utf-8")
+
+          # Prefer the cloud catalog before parsing the large embedded product/image payload.
+          needle = "            const productsText = productsNode ? productsNode.textContent : '[]';"
+          if "window.__synergyCloudCatalogPromise" not in html:
+              if needle not in html:
+                  raise SystemExit("Could not find catalog startup loader in site/index.html")
+              injection = needle + """
+          
+                      // Use the latest published catalog before rendering any embedded fallback data.
+                      const cloudProducts = window.__synergyCloudCatalogPromise
+                          ? await window.__synergyCloudCatalogPromise : null;
+                      if (Array.isArray(cloudProducts) && cloudProducts.length) {
+                          defaultRawProducts = cloudProducts;
+                          __SYNERGY_IMG_POOL__ = {};
+                          __hydrateSharedImgs(defaultRawProducts);
+                          if (poolNode) poolNode.textContent = '';
+                          if (productsNode) productsNode.textContent = '';
+                          return;
+                      }"""
+              html = html.replace(needle, injection, 1)
+
+          page.write_text(html, encoding="utf-8")
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
