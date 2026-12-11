@@ -22,7 +22,7 @@ button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;ba
 <div class="row"><div><b id="count">الكتالوج</b><div class="muted" id="updated"></div></div><div style="text-align:left"><button id="refresh">تحديث</button><button id="logout">خروج</button></div></div>
 <div class="status" id="status">تم تسجيل الدخول.</div>
 <div class="row"><input id="search" placeholder="ابحث باسم المادة أو الشركة"><select id="visibilityFilter" aria-label="تصفية المواد"><option value="all">كل المواد</option><option value="visible">المواد الظاهرة</option><option value="hidden">المواد المخفية</option></select><button class="primary" id="add">＋ مادة جديدة</button><button class="primary" id="save">حفظ ونشر التعديلات</button></div>
-<div class="layout"><div class="panel items" id="items"></div><div class="panel" id="visualEditor"><div class="row"><b id="editorTitle">اختر مادة للتعديل</b><button class="danger" id="delete">حذف المادة</button></div><div class="row"><label>اسم المادة<input id="fName"></label><label>الشركة / التصنيف<input id="fBrand"></label></div><div class="row"><label>سعر القطعة بالدولار<input id="fUnit" type="number" step="0.0001" min="0"></label><label>سعر العلبة بالدولار<input id="fBox" type="number" step="0.01" min="0"></label></div><div class="row"><label>محتوى العلبة<input id="fPack" placeholder="مثال: العلبة: 12 قطعة"></label><label>عدد القطع بالعلبة<input id="fBoxQty" type="number" min="1" step="1"></label><label>الحد الأدنى للبيع<input id="fMin" type="number" min="1"></label></div><div class="row"><label>وحدة الحد الأدنى<input id="fMinSale" placeholder="قطعة / علبة / كيس"></label><label>طريقة احتساب الطلب<select id="fOrderMode"><option value="">افتراضي</option><option value="piece">بالقطعة</option><option value="box">بالعلبة</option></select></label><label>ترتيب الظهور<input id="fSort" type="number" step="1"></label></div><div class="row"><label>كود المادة<input id="fCode"></label><label>النكهات<input id="fFlavors" placeholder="افصل بينها بفاصلة"></label></div><div id="productPreview" class="previewCard"><img id="previewCardImage" alt="معاينة المادة" style="display:none"><div><b id="previewCardName">معاينة المادة</b><div id="previewCardBrand" class="muted">الشركة</div><strong id="previewCardPrice">السعر سيظهر هنا</strong></div></div><label>رابط الصورة<input id="fImage" placeholder="رابط صورة أو ارفع صورة"></label><input id="fImageFile" type="file" accept="image/*"><img id="fPreview" alt="معاينة الصورة" style="display:none;max-width:150px;max-height:150px;object-fit:contain"><label><input id="fHidden" type="checkbox" style="width:auto"> إخفاء المادة عن الزوار</label><div class="row"><button class="primary" id="apply">اعتماد التعديلات</button><button id="toggleHidden">إخفاء / إظهار</button><button id="clearImage">إزالة الصورة</button></div><p class="muted">التعديلات محلية حتى تضغط حفظ ونشر التعديلات.</p></div></div>
+<div class="layout"><div class="panel items" id="items"></div></div><div class="panel" id="visualEditor" hidden><div class="row"><b id="editorTitle">اختر مادة للتعديل</b><button class="danger" id="delete">حذف المادة</button></div><div class="row"><label>اسم المادة<input id="fName"></label><label>الشركة / التصنيف<input id="fBrand"></label></div><div class="row"><label>سعر القطعة بالدولار<input id="fUnit" type="number" step="0.0001" min="0"></label><label>سعر العلبة بالدولار<input id="fBox" type="number" step="0.01" min="0"></label></div><div class="row"><label>محتوى العلبة<input id="fPack" placeholder="مثال: العلبة: 12 قطعة"></label><label>عدد القطع بالعلبة<input id="fBoxQty" type="number" min="1" step="1"></label><label>الحد الأدنى للبيع<input id="fMin" type="number" min="1"></label></div><div class="row"><label>وحدة الحد الأدنى<input id="fMinSale" placeholder="قطعة / علبة / كيس"></label><label>طريقة احتساب الطلب<select id="fOrderMode"><option value="">افتراضي</option><option value="piece">بالقطعة</option><option value="box">بالعلبة</option></select></label><label>ترتيب الظهور<input id="fSort" type="number" step="1"></label></div><div class="row"><label>كود المادة<input id="fCode"></label><label>النكهات<input id="fFlavors" placeholder="افصل بينها بفاصلة"></label></div><div id="productPreview" class="previewCard"><img id="previewCardImage" alt="معاينة المادة" style="display:none"><div><b id="previewCardName">معاينة المادة</b><div id="previewCardBrand" class="muted">الشركة</div><strong id="previewCardPrice">السعر سيظهر هنا</strong></div></div><label>رابط الصورة<input id="fImage" placeholder="رابط صورة أو ارفع صورة"></label><input id="fImageFile" type="file" accept="image/*"><img id="fPreview" alt="معاينة الصورة" style="display:none;max-width:150px;max-height:150px;object-fit:contain"><label><input id="fHidden" type="checkbox" style="width:auto"> إخفاء المادة عن الزوار</label><div class="row"><button class="primary" id="apply">اعتماد التعديلات</button><button id="toggleHidden">إخفاء / إظهار</button><button id="clearImage">إزالة الصورة</button></div><p class="muted">التعديلات محلية حتى تضغط حفظ ونشر التعديلات.</p></div></div>
 </section>
 </main>
 <script>
@@ -44,7 +44,13 @@ function render(){
  $('count').textContent='عدد المواد: '+products.length;
  $('updated').textContent=updatedAt?'آخر تحديث: '+new Date(updatedAt).toLocaleString('ar'):'لا توجد نسخة سحابية منشورة بعد';
  const box=$('items');box.innerHTML='';
- products.forEach((p,i)=>{
+ const editor=$('visualEditor');editor.hidden=true;
+ const ordered=products.map((p,i)=>({p,i})).sort((a,b)=>{
+  const ao=Number.isFinite(Number(a.p.sortOrder))&&a.p.sortOrder!==null&&a.p.sortOrder!==''?Number(a.p.sortOrder):1e9+a.i;
+  const bo=Number.isFinite(Number(b.p.sortOrder))&&b.p.sortOrder!==null&&b.p.sortOrder!==''?Number(b.p.sortOrder):1e9+b.i;
+  return ao-bo||a.i-b.i;
+ });
+ ordered.forEach(({p,i})=>{
   if(q&&!JSON.stringify(p).toLowerCase().includes(q))return;
   if(filter==='hidden'&&!p.isHidden)return;
   if(filter==='visible'&&p.isHidden)return;
@@ -57,6 +63,7 @@ function render(){
   b.append(im,nm,br,pr);
   if(p.isHidden){const st=document.createElement('span');st.className='card-state';st.textContent='🙈 مخفية';b.append(st)}
   b.onclick=()=>choose(i);box.appendChild(b);
+  if(selected===i){b.after(editor);editor.hidden=false;}
  });
  if(!box.children.length)box.textContent='لا توجد نتائج.';
 }
