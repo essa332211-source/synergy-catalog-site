@@ -17,7 +17,7 @@ button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;ba
 <body>
 <header><h1>لوحة إدارة كتالوج سينرجي</h1><p>إدارة المواد المنشورة على الموقع — الصلاحية محصورة بحساب المدير</p></header>
 <main>
-<section class="panel" id="loginPanel"><h3>تسجيل دخول الإدارة</h3><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد المعتمد"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور Supabase"><button class="primary" id="login">تسجيل الدخول</button><div class="status" id="loginStatus">سجّل الدخول بحساب المدير المعتمد.</div></section>
+<section class="panel" id="loginPanel"><h3>تسجيل دخول الإدارة</h3><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد المعتمد"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور Supabase"><button class="primary" id="login" onclick="this.textContent='الزر يستجيب';document.getElementById('loginStatus').textContent='الزر يستجيب، لكن كود تهيئة تسجيل الدخول لم يكتمل تحميله.'">تسجيل الدخول</button><div class="status" id="loginStatus">سجّل الدخول بحساب المدير المعتمد.</div></section>
 <section class="panel" id="appPanel" hidden>
 <div class="row"><div><b id="count">الكتالوج</b><div class="muted" id="updated"></div></div><div style="text-align:left"><button id="refresh">تحديث</button><button id="logout">خروج</button></div></div>
 <div class="status" id="status">تم تسجيل الدخول.</div>
