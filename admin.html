@@ -85,7 +85,7 @@ function choose(i){selected=i;const p=products[i];$('editorTitle').textContent=(
 function updatePiecePrice(){
  const box=Number($('fBox').value),qty=Number($('fBoxQty').value);
  if($('fBox').value.trim()!==''&&Number.isFinite(box)&&box>0&&Number.isInteger(qty)&&qty>0){$('fUnit').value=(box/qty).toFixed(4)}
- else{$('fUnit').value=''}
+ else{$('fUnit').value=selected>=0&&products[selected]?products[selected].unitPriceUSD??'':''}
  $('previewCardPrice').textContent=$('fUnit').value?'سعر القطعة: '+$('fUnit').value:'أدخل سعر العلبة والكمية لحساب سعر القطعة';
 }
 $('fBox').addEventListener('input',updatePiecePrice);
