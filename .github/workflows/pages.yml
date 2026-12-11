@@ -33,6 +33,21 @@ jobs:
             unzip -o admin-panel-package.zip -d site
             test -f site/admin.html
           fi
+      - name: Add Supabase catalog synchronization
+        run: |
+          cp supabase-sync.js site/supabase-sync.js
+          python - <<'PY'
+          from pathlib import Path
+          page = Path("site/index.html")
+          html = page.read_text(encoding="utf-8")
+          tag = '<script src="./supabase-sync.js"></script>'
+          if tag not in html:
+              if "</body>" not in html.lower():
+                  raise SystemExit("index.html has no closing body tag")
+              pos = html.lower().rfind("</body>")
+              html = html[:pos] + tag + "\\n" + html[pos:]
+              page.write_text(html, encoding="utf-8")
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
