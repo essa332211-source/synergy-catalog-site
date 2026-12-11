@@ -43,15 +43,19 @@ function render(){
  const q=$('search').value.trim().toLowerCase(),filter=$('visibilityFilter').value;
  $('count').textContent='عدد المواد: '+products.length;
  $('updated').textContent=updatedAt?'آخر تحديث: '+new Date(updatedAt).toLocaleString('ar'):'لا توجد نسخة سحابية منشورة بعد';
- const box=$('items');box.innerHTML='';
- const editor=$('visualEditor');editor.hidden=true;
- // مطابق تماماً لترتيب الكتالوج الافتراضي: sortOrder الرقمي أولاً، ثم ترتيب المصدر الأصلي.
- const ordered=products.map((p,i)=>({p,i})).sort((a,b)=>{
-  const ao=typeof a.p.sortOrder==='number'?a.p.sortOrder:1e6+a.i;
-  const bo=typeof b.p.sortOrder==='number'?b.p.sortOrder:1e6+b.i;
-  return ao-bo;
+ // احتفظ بعنصر المحرر قبل تنظيف البطاقات، لأنه ينتقل إلى البطاقة المحددة.
+ const editor=$('visualEditor');
+ const box=$('items');
+ editor.hidden=true;
+ box.innerHTML='';
+ // نفس ترتيب الكتالوج الافتراضي حرفياً: sortOrder، ثم ترتيب المصفوفة الأصلية للمواد التي بلا ترتيب.
+ const originalPositions=new Map(products.map((p,i)=>[p,i]));
+ const ordered=[...products].sort((a,b)=>{
+  const key=p=>typeof p.sortOrder==='number'?p.sortOrder:1e6+originalPositions.get(p);
+  return key(a)-key(b);
  });
- ordered.forEach(({p,i})=>{
+ ordered.forEach(p=>{
+  const i=originalPositions.get(p);
   if(q&&!JSON.stringify(p).toLowerCase().includes(q))return;
   if(filter==='hidden'&&!p.isHidden)return;
   if(filter==='visible'&&p.isHidden)return;
@@ -64,7 +68,8 @@ function render(){
   const pr=document.createElement('div');pr.className='card-price';pr.textContent=p.unitPriceUSD?'سعر القطعة: '+p.unitPriceUSD:'السعر غير محدد';
   b.append(im,nm,br,pr);
   if(p.isHidden){const st=document.createElement('span');st.className='card-state';st.textContent='🙈 مخفية';b.append(st)}
-  b.onclick=()=>choose(i);wrap.appendChild(b);
+  b.onclick=()=>choose(i);
+  wrap.appendChild(b);
   if(selected===i){editor.hidden=false;wrap.appendChild(editor);}
   box.appendChild(wrap);
  });
