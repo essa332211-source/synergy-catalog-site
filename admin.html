@@ -28,7 +28,7 @@ button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;ba
 <script>
 (()=>{'use strict';
 const CONFIG=window.SUPABASE_CONFIG;
-if(!CONFIG?.url||!CONFIG?.publishableKey){say('loginStatus','إعداد الاتصال غير مكتمل: تعذر تحميل supabase-config.js. حدّث الصفحة بعد اكتمال النشر.');return;}
+if(!CONFIG?.url||!CONFIG?.publishableKey){document.getElementById('loginStatus').textContent='إعداد الاتصال غير مكتمل: ملف supabase-config.js لم يصل إلى الصفحة. تحقق من تحميل الملف ثم حدّث الصفحة.';document.getElementById('login').disabled=true;return;}
 const URL=CONFIG.url.replace(/\/$/,'');
 const KEY=CONFIG.publishableKey;
 const BUCKET='synergy-catalog';
