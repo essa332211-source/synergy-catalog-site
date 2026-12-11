@@ -29,6 +29,10 @@ jobs:
           unzip -o synergy-catalog-images-separated.zip -d site
           test -f site/index.html
           test -d site/assets/images
+          if [ -f admin-panel-package.zip ]; then
+            unzip -o admin-panel-package.zip -d site
+            test -f site/admin.html
+          fi
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
