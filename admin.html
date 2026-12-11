@@ -23,7 +23,7 @@ button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;ba
 <div class="row"><div><b id="count">الكتالوج</b><div class="muted" id="updated"></div></div><div style="text-align:left"><button id="refresh">تحديث</button><button id="logout">خروج</button></div></div>
 <div class="status" id="status">تم تسجيل الدخول.</div>
 <div class="row"><input id="search" placeholder="ابحث باسم المادة أو الشركة"><select id="visibilityFilter" aria-label="تصفية المواد"><option value="all">كل المواد</option><option value="visible">المواد الظاهرة</option><option value="hidden">المواد المخفية</option></select><button class="primary" id="add">＋ مادة جديدة</button><button class="primary" id="save">حفظ ونشر التعديلات</button></div>
-<div class="layout"><div class="panel items" id="items"></div></div><div class="panel" id="visualEditor" hidden><div class="row"><b id="editorTitle">اختر مادة للتعديل</b><button class="danger" id="delete">حذف المادة</button></div><div class="row"><label>اسم المادة<input id="fName"></label><label>الشركة / التصنيف<input id="fBrand"></label></div><div class="row"><label>سعر القطعة بالدولار<input id="fUnit" type="number" step="0.0001" min="0"></label><label>سعر العلبة بالدولار<input id="fBox" type="number" step="0.01" min="0"></label></div><div class="row"><label>الحد الأدنى للبيع<input id="fMin" type="number" min="1"></label><label>ترتيب الظهور<input id="fSort" type="number" step="1"></label></div><div class="row"><label>كود المادة<input id="fCode"></label><label>النكهات<input id="fFlavors" placeholder="افصل بينها بفاصلة"></label></div><div id="productPreview" class="previewCard"><img id="previewCardImage" alt="معاينة المادة" style="display:none"><div><b id="previewCardName">معاينة المادة</b><div id="previewCardBrand" class="muted">الشركة</div><strong id="previewCardPrice">السعر سيظهر هنا</strong></div></div><label>رابط الصورة<input id="fImage" placeholder="رابط صورة أو ارفع صورة"></label><input id="fImageFile" type="file" accept="image/*"><img id="fPreview" alt="معاينة الصورة" style="display:none;max-width:150px;max-height:150px;object-fit:contain"><label><input id="fHidden" type="checkbox" style="width:auto"> إخفاء المادة عن الزوار</label><div class="row"><button class="primary" id="apply">اعتماد التعديلات</button><button id="toggleHidden">إخفاء / إظهار</button><button id="clearImage">إزالة الصورة</button></div><p class="muted">التعديلات محلية حتى تضغط حفظ ونشر التعديلات.</p></div></div>
+<div class="layout"><div class="panel items" id="items"></div></div><div class="panel" id="visualEditor" hidden><div class="row"><b id="editorTitle">اختر مادة للتعديل</b><button class="danger" id="delete">حذف المادة</button></div><div class="row"><label>اسم المادة<input id="fName"></label><label>الشركة / التصنيف<input id="fBrand"></label></div><div class="row"><label>سعر العلبة بالدولار<input id="fBox" type="number" step="0.01" min="0"></label><label>الكمية بالعلبة<input id="fBoxQty" type="number" step="1" min="1" placeholder="مثال: 12"></label><label>سعر القطعة بالدولار <small class="muted">(يُحسب تلقائياً)</small><input id="fUnit" type="number" step="0.0001" readonly></label></div><div class="row"><label>الحد الأدنى للبيع<input id="fMin" type="number" min="1"></label><label>ترتيب الظهور<input id="fSort" type="number" step="1"></label></div><div class="row"><label>كود المادة<input id="fCode"></label><label>النكهات<input id="fFlavors" placeholder="افصل بينها بفاصلة"></label></div><div id="productPreview" class="previewCard"><img id="previewCardImage" alt="معاينة المادة" style="display:none"><div><b id="previewCardName">معاينة المادة</b><div id="previewCardBrand" class="muted">الشركة</div><strong id="previewCardPrice">السعر سيظهر هنا</strong></div></div><label>رابط الصورة<input id="fImage" placeholder="رابط صورة أو ارفع صورة"></label><input id="fImageFile" type="file" accept="image/*"><img id="fPreview" alt="معاينة الصورة" style="display:none;max-width:150px;max-height:150px;object-fit:contain"><label><input id="fHidden" type="checkbox" style="width:auto"> إخفاء المادة عن الزوار</label><div class="row"><button class="primary" id="apply">اعتماد التعديلات</button><button id="toggleHidden">إخفاء / إظهار</button><button id="clearImage">إزالة الصورة</button></div><p class="muted">التعديلات محلية حتى تضغط حفظ ونشر التعديلات.</p></div></div>
 </section>
 </main>
 <script>
@@ -81,7 +81,15 @@ function render(){
  });
  if(!box.children.length)box.textContent='لا توجد نتائج.';
 }
-function choose(i){selected=i;const p=products[i];$('editorTitle').textContent=(p.name||'مادة')+' — تعديل';$('fName').value=p.name||'';$('fBrand').value=p.brand||p.category||'';$('fUnit').value=p.unitPriceUSD??'';$('fBox').value=p.customBoxPriceUSD??'';$('fMin').value=p.minSaleQty||1;$('fSort').value=p.sortOrder??'';$('fCode').value=p.code||'';$('fFlavors').value=(p.flavors||[]).join('، ');$('fImage').value=p.image||'';$('fHidden').checked=Boolean(p.isHidden);previewImage(p.image||'');render();}
+function choose(i){selected=i;const p=products[i];$('editorTitle').textContent=(p.name||'مادة')+' — تعديل';$('fName').value=p.name||'';$('fBrand').value=p.brand||p.category||'';$('fBox').value=p.customBoxPriceUSD??'';$('fBoxQty').value=p.customBoxQty??((String(p.pack||'').match(/(?:العلبة|الرزمة|الكيس)\s*:\s*(\d+)/)||[])[1]||'');$('fUnit').value=p.unitPriceUSD??'';updatePiecePrice();$('fMin').value=p.minSaleQty||1;$('fSort').value=p.sortOrder??'';$('fCode').value=p.code||'';$('fFlavors').value=(p.flavors||[]).join('، ');$('fImage').value=p.image||'';$('fHidden').checked=Boolean(p.isHidden);previewImage(p.image||'');render();}
+function updatePiecePrice(){
+ const box=Number($('fBox').value),qty=Number($('fBoxQty').value);
+ if($('fBox').value.trim()!==''&&Number.isFinite(box)&&box>0&&Number.isInteger(qty)&&qty>0){$('fUnit').value=(box/qty).toFixed(4)}
+ else{$('fUnit').value=''}
+ $('previewCardPrice').textContent=$('fUnit').value?'سعر القطعة: '+$('fUnit').value:'أدخل سعر العلبة والكمية لحساب سعر القطعة';
+}
+$('fBox').addEventListener('input',updatePiecePrice);
+$('fBoxQty').addEventListener('input',updatePiecePrice);
 function previewImage(src){
  const im=$('fPreview'),card=$('previewCardImage');
  if(src){im.src=src;im.style.display='block';card.src=src;card.style.display='block'}
@@ -99,17 +107,21 @@ function applyEditor(){
  if(selected<0||!products[selected])return;
  const p=products[selected];
  const name=$('fName').value.trim(),brand=$('fBrand').value.trim();
- const unit=Number($('fUnit').value),boxRaw=$('fBox').value.trim();
+ const boxRaw=$('fBox').value.trim(),qtyRaw=$('fBoxQty').value.trim();
+ const qty=qtyRaw===''?0:Number(qtyRaw);
+ const unit=boxRaw!==''&&qty>0?Number(boxRaw)/qty:Number($('fUnit').value);
  const minRaw=$('fMin').value.trim(),sortRaw=$('fSort').value.trim();
  if(!name){say('status','أدخل اسم المادة قبل اعتماد التعديلات.');$('fName').focus();return}
  if(!Number.isFinite(unit)||unit<=0){say('status','أدخل سعر قطعة صحيحاً بالدولار.');$('fUnit').focus();return}
- if(boxRaw!==''&&(!Number.isFinite(Number(boxRaw))||Number(boxRaw)<0)){say('status','تحقق من سعر العلبة.');$('fBox').focus();return}
+ if(boxRaw!==''&&(!Number.isFinite(Number(boxRaw))||Number(boxRaw)<=0)){say('status','أدخل سعر علبة صحيحاً أكبر من صفر.');$('fBox').focus();return}
+ if(boxRaw!==''&&(!Number.isInteger(qty)||qty<1)){say('status','أدخل كمية صحيحة داخل العلبة.');$('fBoxQty').focus();return}
+ if(boxRaw===''&&qtyRaw!==''){say('status','أدخل سعر العلبة أولاً ليُحسب سعر القطعة.');$('fBox').focus();return}
  if(minRaw!==''&&(!Number.isInteger(Number(minRaw))||Number(minRaw)<1)){say('status','الحد الأدنى للبيع يجب أن يكون رقماً صحيحاً لا يقل عن 1.');$('fMin').focus();return}
  if(sortRaw!==''&&!Number.isFinite(Number(sortRaw))){say('status','تحقق من ترتيب الظهور.');$('fSort').focus();return}
  p.name=name;
  if(brand){p.brand=brand}else{p.brand='عام'}
  p.unitPriceUSD=unit;
- if(boxRaw===''){delete p.customBoxPriceUSD}else{p.customBoxPriceUSD=Number(boxRaw)}
+ if(boxRaw===''){delete p.customBoxPriceUSD;delete p.customBoxQty}else{p.customBoxPriceUSD=Number(boxRaw);p.customBoxQty=qty}
  if(minRaw===''){delete p.minSaleQty}else{p.minSaleQty=Number(minRaw)}
  if(sortRaw===''){delete p.sortOrder}else{p.sortOrder=Number(sortRaw)}
  p.code=$('fCode').value.trim();
