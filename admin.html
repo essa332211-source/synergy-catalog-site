@@ -104,20 +104,20 @@ $('refresh').onclick=()=>load().catch(e=>say('status','تعذر التحديث: 
 $('search').oninput=render;$('visibilityFilter').onchange=render;['fName','fBrand','fUnit'].forEach(id=>$(id).oninput=()=>previewImage($('fImage').value.trim()));
 $('add').onclick=()=>{const p={id:'new-'+Date.now(),name:'مادة جديدة',brand:'عام',category:'عام',code:'',pack:'العلبة: 1 قطعة',unitPriceUSD:0.01,minSaleQty:1,minSale:'قطعة',minSaleNote:'1 قطعة',flavors:[],flavorQuantities:{},selectedFlavor:null,orderedQty:0,image:''};products.push(p);choose(products.length-1);say('status','أُضيفت مادة جديدة محلياً. أكمل بياناتها ثم اعتمدها وانشر.')};
 function applyEditor(){
- if(selected<0||!products[selected])return;
+ if(selected<0||!products[selected])return true;
  const p=products[selected];
  const name=$('fName').value.trim(),brand=$('fBrand').value.trim();
  const boxRaw=$('fBox').value.trim(),qtyRaw=$('fBoxQty').value.trim();
  const qty=qtyRaw===''?0:Number(qtyRaw);
  const unit=boxRaw!==''&&qty>0?Number(boxRaw)/qty:Number($('fUnit').value);
  const minRaw=$('fMin').value.trim(),sortRaw=$('fSort').value.trim();
- if(!name){say('status','أدخل اسم المادة قبل اعتماد التعديلات.');$('fName').focus();return}
- if(!Number.isFinite(unit)||unit<=0){say('status','أدخل سعر قطعة صحيحاً بالدولار.');$('fUnit').focus();return}
- if(boxRaw!==''&&(!Number.isFinite(Number(boxRaw))||Number(boxRaw)<=0)){say('status','أدخل سعر علبة صحيحاً أكبر من صفر.');$('fBox').focus();return}
- if(boxRaw!==''&&(!Number.isInteger(qty)||qty<1)){say('status','أدخل كمية صحيحة داخل العلبة.');$('fBoxQty').focus();return}
- if(boxRaw===''&&qtyRaw!==''){say('status','أدخل سعر العلبة أولاً ليُحسب سعر القطعة.');$('fBox').focus();return}
- if(minRaw!==''&&(!Number.isInteger(Number(minRaw))||Number(minRaw)<1)){say('status','الحد الأدنى للبيع يجب أن يكون رقماً صحيحاً لا يقل عن 1.');$('fMin').focus();return}
- if(sortRaw!==''&&!Number.isFinite(Number(sortRaw))){say('status','تحقق من ترتيب الظهور.');$('fSort').focus();return}
+ if(!name){say('status','أدخل اسم المادة قبل اعتماد التعديلات.');$('fName').focus();return false}
+ if(!Number.isFinite(unit)||unit<=0){say('status','أدخل سعر قطعة صحيحاً بالدولار.');$('fUnit').focus();return false}
+ if(boxRaw!==''&&(!Number.isFinite(Number(boxRaw))||Number(boxRaw)<=0)){say('status','أدخل سعر علبة صحيحاً أكبر من صفر.');$('fBox').focus();return false}
+ if(boxRaw!==''&&(!Number.isInteger(qty)||qty<1)){say('status','أدخل كمية صحيحة داخل العلبة.');$('fBoxQty').focus();return false}
+ if(boxRaw===''&&qtyRaw!==''){say('status','أدخل سعر العلبة أولاً ليُحسب سعر القطعة.');$('fBox').focus();return false}
+ if(minRaw!==''&&(!Number.isInteger(Number(minRaw))||Number(minRaw)<1)){say('status','الحد الأدنى للبيع يجب أن يكون رقماً صحيحاً لا يقل عن 1.');$('fMin').focus();return false}
+ if(sortRaw!==''&&!Number.isFinite(Number(sortRaw))){say('status','تحقق من ترتيب الظهور.');$('fSort').focus();return false}
  p.name=name;
  if(brand){p.brand=brand}else{p.brand='عام'}
  p.unitPriceUSD=unit;
@@ -131,11 +131,12 @@ function applyEditor(){
  previewImage(p.image||'');
  render();
  say('status','تم اعتماد تعديلات «'+p.name+'» محلياً. اضغط «حفظ ونشر التعديلات» لنشرها على الموقع.');
+ return true;
 }
 $('apply').onclick=applyEditor;$('toggleHidden').onclick=()=>{if(selected<0)return;$('fHidden').checked=!$('fHidden').checked;applyEditor()};$('clearImage').onclick=()=>{$('fImage').value='';previewImage('')};$('fImage').oninput=()=>previewImage($('fImage').value.trim());$('fImageFile').onchange=()=>{const file=$('fImageFile').files?.[0];if(!file)return;if(file.size>5*1024*1024){say('status','الصورة أكبر من 5 ميغابايت.');return}const reader=new FileReader();reader.onload=()=>{$('fImage').value=String(reader.result);previewImage(String(reader.result));say('status','تم تجهيز الصورة محلياً. اعتمد التعديل ثم احفظ وانشر.')};reader.readAsDataURL(file)};
 $('delete').onclick=()=>{if(selected<0)return;if(!confirm('تأكيد حذف المادة المحددة؟'))return;products.splice(selected,1);selected=-1;$('editorTitle').textContent='اختر مادة للتعديل';['fName','fBrand','fUnit','fBox','fMin','fSort','fCode','fFlavors','fImage'].forEach(id=>$(id).value='');previewImage('');render();say('status','حُذفت محلياً. اضغط حفظ ونشر لتأكيد الحذف على الموقع.')};
 
-$('save').onclick=async()=>{if(!session)return; if(!confirm('سيتم نشر التعديلات لجميع زوار الكتالوج. متابعة؟'))return;say('status','جارٍ نشر التعديلات...');try{const payload={products:products.map(p=>{const x=JSON.parse(JSON.stringify(p));if('orderedQty'in x)x.orderedQty=0;if('flavorQuantities'in x)x.flavorQuantities={};return x}),version:2,source:'synergy-catalog',savedAt:new Date().toISOString()};await api('/rest/v1/catalog_state?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'main',payload,updated_at:new Date().toISOString(),updated_by:session.user.id})});say('status','تم النشر بنجاح. عدد المواد: '+products.length);await load()}catch(e){say('status','فشل النشر: '+e.message)}};
+$('save').onclick=async()=>{if(!session)return; if(!confirm('سيتم نشر التعديلات لجميع زوار الكتالوج. متابعة؟'))return;if(selected>=0&&!applyEditor())return;say('status','جارٍ نشر التعديلات...');try{const payload={products:products.map(p=>{const x=JSON.parse(JSON.stringify(p));if('orderedQty'in x)x.orderedQty=0;if('flavorQuantities'in x)x.flavorQuantities={};return x}),version:2,source:'synergy-catalog',savedAt:new Date().toISOString()};await api('/rest/v1/catalog_state?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'main',payload,updated_at:new Date().toISOString(),updated_by:session.user.id})});say('status','تم النشر بنجاح. عدد المواد: '+products.length);await load()}catch(e){say('status','فشل النشر: '+e.message)}};
 try{session=JSON.parse(sessionStorage.getItem('synergy_admin_session')||'null')}catch{}
 if(session?.access_token){verifyAdmin().then(()=>{$('loginPanel').hidden=true;$('appPanel').hidden=false;return load()}).catch(e=>{session=null;sessionStorage.removeItem('synergy_admin_session');say('loginStatus','انتهت الجلسة أو لا توجد صلاحية: '+e.message)})}
 })();
