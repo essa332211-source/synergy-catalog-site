@@ -64,3 +64,4 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+# Fresh deployment run: avoid reusing artifacts from previous attempts.
