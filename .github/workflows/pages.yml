@@ -1,4 +1,5 @@
 name: Deploy Synergy Catalog to GitHub Pages
+run-name: Deploy Synergy Catalog (${{ github.sha }})
 
 on:
   push:
