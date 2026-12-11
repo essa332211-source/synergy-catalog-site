@@ -75,6 +75,70 @@ jobs:
                       }"""
               html = html.replace(needle, injection, 1)
 
+          # Delay the first catalog render until localStorage/IndexedDB recovery finishes.
+          old_render = """            try { setupLightboxSwipe(); } catch (e) { console.error(e); }
+                      try { buildCompanyTabs(); } catch (e) { console.error(e); }
+                      try {
+                          renderCatalog();
+                      } catch (e) {
+                          console.error('renderCatalog error:', e);
+                          const grid = document.getElementById('productsGrid');
+                          if (grid) grid.innerHTML = '';
+                      }
+                      try { updateHubTotals(); } catch (e) { console.error(e); }
+
+                      if (shouldForceRestoreDefault) {
+                          if (isNewFileBuild) {
+                              saveProductsList(true);
+                          }
+                          return;
+                      }"""
+          new_render = """            try { setupLightboxSwipe(); } catch (e) { console.error(e); }
+
+                      // Wait for the latest local/IndexedDB catalog before the first visible render.
+                      if (shouldForceRestoreDefault) {
+                          if (isNewFileBuild) {
+                              saveProductsList(true);
+                          }
+                          try { buildCompanyTabs(); } catch (e) { console.error(e); }
+                          try { renderCatalog(); } catch (e) {
+                              console.error('renderCatalog error:', e);
+                              const grid = document.getElementById('productsGrid');
+                              if (grid) grid.innerHTML = '';
+                          }
+                          try { updateHubTotals(); } catch (e) { console.error(e); }
+                          return;
+                      }"""
+          if old_render in html:
+              html = html.replace(old_render, new_render, 1)
+          elif "Wait for the latest local/IndexedDB catalog before the first visible render." not in html:
+              raise SystemExit("Could not safely locate the initial render block in site/index.html")
+
+          old_tail = """                applySavedHiddenIds();
+                              normalizeAndRestoreOrders();
+                              buildCompanyTabs();
+                              renderCatalog();
+                              updateHubTotals();
+                          }
+                      }"""
+          new_tail = """                applySavedHiddenIds();
+                              normalizeAndRestoreOrders();
+                          }
+
+                          // Render once, after the newest saved catalog has been selected.
+                          try { buildCompanyTabs(); } catch (e) { console.error(e); }
+                          try { renderCatalog(); } catch (e) {
+                              console.error('renderCatalog error:', e);
+                              const grid = document.getElementById('productsGrid');
+                              if (grid) grid.innerHTML = '';
+                          }
+                          try { updateHubTotals(); } catch (e) { console.error(e); }
+                      }"""
+          if old_tail in html:
+              html = html.replace(old_tail, new_tail, 1)
+          elif "Render once, after the newest saved catalog has been selected." not in html:
+              raise SystemExit("Could not safely locate the final catalog render block in site/index.html")
+
           page.write_text(html, encoding="utf-8")
           PY
       - name: Configure Pages
