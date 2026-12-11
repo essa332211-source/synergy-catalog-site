@@ -10,7 +10,7 @@ main{max-width:1100px;margin:18px auto;padding:0 12px}.panel{background:white;bo
 input,textarea,button{font:inherit}input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:5px 0 10px;background:#fff}textarea{min-height:300px;direction:ltr;text-align:left;font:13px/1.5 monospace}
 button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;background:#e2e8f0;color:#172033;font-weight:700}button.primary{background:#08745f;color:#fff}button.danger{background:#fee2e2;color:#991b1b}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.muted{color:#64748b;font-size:13px}.status{padding:10px;border-radius:9px;background:#eff6ff;color:#1e40af;margin-top:8px;white-space:pre-wrap}
-.layout{display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,2fr);gap:14px}.items{max-height:75vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));align-content:start;gap:10px;padding:10px}.item{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;min-height:190px;padding:10px;margin:0;text-align:right;white-space:normal;background:#fff;border:1px solid #dbe3e9;border-radius:13px;box-shadow:0 2px 7px #0f172a0a}.item.active{border:2px solid #08745f;background:#f0fdfa;box-shadow:0 0 0 2px #0f766e18}.item img{width:100%;height:105px;object-fit:contain;background:#f8fafc;border-radius:9px}.item .card-name{font-weight:800;font-size:13px;line-height:1.5;min-height:38px;overflow-wrap:anywhere}.item .card-brand{font-size:11px;color:#64748b}.item .card-price{font-size:12px;color:#08745f;font-weight:800}.item .card-state{font-size:11px;color:#92400e;background:#fef3c7;border-radius:20px;padding:3px 7px;align-self:flex-start}#visualEditor label{display:block;font-size:13px;font-weight:700;flex:1;min-width:130px}#visualEditor input,#visualEditor select{display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;margin:5px 0 10px;background:#fff}#visualEditor input[type=checkbox]{display:inline-block}.previewCard{display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc}.previewCard img{width:76px;height:76px;object-fit:contain;background:white;border-radius:9px}.previewCard strong{display:block;color:#08745f;margin-top:5px}#visibilityFilter{max-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white}.item{display:block;width:100%;text-align:right;background:#f8fafc;margin:4px 0;border:1px solid #e2e8f0}.item.active{border-color:#0f766e;background:#ccfbf1}
+.layout{display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,2fr);gap:14px}.items{max-height:75vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));align-content:start;gap:10px;padding:10px}.item{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;min-height:190px;padding:10px;margin:0;text-align:right;white-space:normal;background:#fff;border:1px solid #dbe3e9;border-radius:13px;box-shadow:0 2px 7px #0f172a0a}.item.active{border:2px solid #08745f;background:#f0fdfa;box-shadow:0 0 0 2px #0f766e18}.item img{width:100%;height:105px;object-fit:contain;background:#f8fafc;border-radius:9px}.item .card-name{font-weight:800;font-size:13px;line-height:1.5;min-height:38px;overflow-wrap:anywhere}.item .card-brand{font-size:11px;color:#64748b}.item .card-price{font-size:12px;color:#08745f;font-weight:800}.item .card-state{font-size:11px;color:#92400e;background:#fef3c7;border-radius:20px;padding:3px 7px;align-self:flex-start}#visualEditor label{display:block;font-size:13px;font-weight:700;flex:1;min-width:130px}#visualEditor input,#visualEditor select{display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;margin:5px 0 10px;background:#fff}#visualEditor input[type=checkbox]{display:inline-block}.previewCard{display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc}.previewCard img{width:76px;height:76px;object-fit:contain;background:white;border-radius:9px}.previewCard strong{display:block;color:#08745f;margin-top:5px}#visibilityFilter{max-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white}.item{display:block;width:100%;text-align:right;background:#f8fafc;margin:4px 0;border:1px solid #e2e8f0}.item.active{border-color:#0f766e;background:#ccfbf1}.product-item-wrap{min-width:0;display:flex;flex-direction:column;gap:8px}.product-item-wrap.selected{grid-column:1/-1}.product-item-wrap.selected>.item{width:min(100%,240px);justify-self:start}.product-item-wrap #visualEditor{width:100%;min-width:0;margin:0}
 @media(max-width:700px){.layout{grid-template-columns:1fr}.items{max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.item{min-height:175px;padding:8px}.item img{height:88px}textarea{min-height:250px}}
 </style><script src="./supabase-config.js?v=20261211"></script>
 </head>
@@ -45,15 +45,17 @@ function render(){
  $('updated').textContent=updatedAt?'آخر تحديث: '+new Date(updatedAt).toLocaleString('ar'):'لا توجد نسخة سحابية منشورة بعد';
  const box=$('items');box.innerHTML='';
  const editor=$('visualEditor');editor.hidden=true;
+ // مطابق تماماً لترتيب الكتالوج الافتراضي: sortOrder الرقمي أولاً، ثم ترتيب المصدر الأصلي.
  const ordered=products.map((p,i)=>({p,i})).sort((a,b)=>{
-  const ao=Number.isFinite(Number(a.p.sortOrder))&&a.p.sortOrder!==null&&a.p.sortOrder!==''?Number(a.p.sortOrder):1e9+a.i;
-  const bo=Number.isFinite(Number(b.p.sortOrder))&&b.p.sortOrder!==null&&b.p.sortOrder!==''?Number(b.p.sortOrder):1e9+b.i;
-  return ao-bo||a.i-b.i;
+  const ao=typeof a.p.sortOrder==='number'?a.p.sortOrder:1e6+a.i;
+  const bo=typeof b.p.sortOrder==='number'?b.p.sortOrder:1e6+b.i;
+  return ao-bo;
  });
  ordered.forEach(({p,i})=>{
   if(q&&!JSON.stringify(p).toLowerCase().includes(q))return;
   if(filter==='hidden'&&!p.isHidden)return;
   if(filter==='visible'&&p.isHidden)return;
+  const wrap=document.createElement('div');wrap.className='product-item-wrap'+(selected===i?' selected':'');
   const b=document.createElement('button');b.type='button';b.className='item'+(selected===i?' active':'');
   const im=document.createElement('img');im.alt='';im.loading='lazy';
   if(p.image){im.src=p.image;im.onerror=()=>{im.style.display='none'}}else{im.style.visibility='hidden'}
@@ -62,8 +64,9 @@ function render(){
   const pr=document.createElement('div');pr.className='card-price';pr.textContent=p.unitPriceUSD?'سعر القطعة: '+p.unitPriceUSD:'السعر غير محدد';
   b.append(im,nm,br,pr);
   if(p.isHidden){const st=document.createElement('span');st.className='card-state';st.textContent='🙈 مخفية';b.append(st)}
-  b.onclick=()=>choose(i);box.appendChild(b);
-  if(selected===i){b.after(editor);editor.hidden=false;}
+  b.onclick=()=>choose(i);wrap.appendChild(b);
+  if(selected===i){editor.hidden=false;wrap.appendChild(editor);}
+  box.appendChild(wrap);
  });
  if(!box.children.length)box.textContent='لا توجد نتائج.';
 }
