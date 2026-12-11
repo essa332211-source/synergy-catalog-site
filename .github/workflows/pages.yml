@@ -45,7 +45,7 @@ jobs:
               if "</body>" not in html.lower():
                   raise SystemExit("index.html has no closing body tag")
               pos = html.lower().rfind("</body>")
-              html = html[:pos] + tag + "\\n" + html[pos:]
+              html = html[:pos] + tag + "\n" + html[pos:]
               page.write_text(html, encoding="utf-8")
           PY
       - name: Configure Pages
