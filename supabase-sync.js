@@ -15,6 +15,8 @@
   dock.id = 'sbSyncDock';
   dock.innerHTML = '<section id="sbSyncPanel"><strong>☁️ مزامنة كتالوج سينرجي</strong><div id="sbSyncStatus">الاتصال غير مفحوص بعد.</div><div id="sbAuthFields"><input id="sbEmail" type="email" autocomplete="username" placeholder="بريد حساب الإدارة"><input id="sbPassword" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب الإدارة"><button class="primary" id="sbLogin">تسجيل دخول الإدارة</button></div><div><button id="sbPull">⬇️ جلب آخر نسخة</button><button class="primary" id="sbPush">⬆️ نشر تعديلات الكتالوج</button><button id="sbLogout">تسجيل خروج</button></div><small>الكتالوج متاح للزوار، والتعديل محصور بحساب الإدارة المعتمد.</small></section><button id="sbSyncMain">☁️ مزامنة الكتالوج</button>';
   document.body.appendChild(dock);
+  const adminMode = new URLSearchParams(window.location.search).get('admin') === '1' || window.location.hash === '#admin';
+  if (!adminMode) dock.style.display = 'none';
 
   const $ = id => document.getElementById(id);
   const status = message => { const el = $('sbSyncStatus'); if (el) el.textContent = message; };
