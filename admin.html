@@ -35,7 +35,7 @@ const KEY=CONFIG.publishableKey;
 const BUCKET='synergy-catalog';
 let session=null,products=[],selected=-1,updatedAt='';
 const $=id=>document.getElementById(id);
-function say(id,msg){$(id).textContent=msg}
+function say(id,msg){const el=$(id);if(el){el.textContent=msg;return}const fallback=$('loginStatus');if(fallback)fallback.textContent=msg;console.warn('Missing status element:',id,msg)}
 function headers(token){return {apikey:KEY,Authorization:'Bearer '+(token||KEY),'Content-Type':'application/json'}}
 async function api(path,opts={}){const res=await fetch(URL+path,{...opts,headers:{...headers(session?.access_token),...(opts.headers||{})}});const t=await res.text();let j;try{j=t?JSON.parse(t):null}catch{}if(!res.ok)throw Error(j?.message||j?.msg||t||('HTTP '+res.status));return j}
 async function verifyAdmin(){let a;try{a=await api('/rest/v1/catalog_admins?select=user_id&user_id=eq.'+encodeURIComponent(session.user.id));}catch(e){throw Error('تم التحقق من كلمة المرور، لكن تعذر فحص صلاحية المدير في قاعدة البيانات: '+e.message)}if(!Array.isArray(a)||!a.length)throw Error('كلمة المرور صحيحة، لكن هذا الحساب غير مضاف كمدير. أضف حسابك من Supabase SQL Editor باستخدام أمر INSERT الموجود في ملف supabase_synergy_setup_v17.sql، ثم سجّل الدخول مجدداً.');}
@@ -86,7 +86,7 @@ function updatePiecePrice(){
  const box=Number($('fBox').value),qty=Number($('fBoxQty').value);
  if($('fBox').value.trim()!==''&&Number.isFinite(box)&&box>0&&Number.isInteger(qty)&&qty>0){$('fUnit').value=(box/qty).toFixed(4)}
  else{$('fUnit').value=selected>=0&&products[selected]?products[selected].unitPriceUSD??'':''}
- $('previewCardPrice').textContent=$('fUnit').value?'سعر القطعة: '+$('fUnit').value:'أدخل سعر العلبة والكمية لحساب سعر القطعة';
+ const previewPrice=$('previewCardPrice');if(previewPrice)previewPrice.textContent=$('fUnit').value?'سعر القطعة: '+$('fUnit').value:'أدخل سعر العلبة والكمية لحساب سعر القطعة';
 }
 $('fBox').addEventListener('input',updatePiecePrice);
 $('fBoxQty').addEventListener('input',updatePiecePrice);
