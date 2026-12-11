@@ -33,6 +33,8 @@ jobs:
             unzip -o admin-panel-package.zip -d site
             test -f site/admin.html
           fi
+          cp supabase-config.js site/supabase-config.js
+          test -s site/supabase-config.js
       - name: Add Supabase catalog synchronization
         run: |
           cp supabase-sync.js site/supabase-sync.js
