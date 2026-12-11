@@ -172,8 +172,25 @@
     }
   });
 
+  // Begin the public catalog request immediately while the browser prepares the page.
+  // The main catalog loader awaits this promise and uses the embedded catalog only as fallback.
+  window.__synergyCloudCatalogPromise = Promise.race([
+    fetch(SB_URL + '/rest/v1/catalog_state?select=payload&id=eq.main', {
+      method: 'GET',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+      cache: 'no-store'
+    }).then(async response => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const rows = await response.json();
+      const products = rows && rows[0] && rows[0].payload && rows[0].payload.products;
+      if (!Array.isArray(products) || !products.length) return null;
+      return products;
+    }),
+    new Promise(resolve => setTimeout(() => resolve(null), 1800))
+  ]).catch(error => {
+    console.warn('Supabase catalog startup fallback:', error.message);
+    return null;
+  });
+
   showSession();
-  window.addEventListener('load', () => {
-    setTimeout(() => pullCatalog(false).catch(error => console.warn('Supabase catalog load:', error.message)), 900);
-  }, { once: true });
 })();
