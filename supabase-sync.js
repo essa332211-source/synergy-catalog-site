@@ -172,9 +172,10 @@
     }
   });
 
-  // Begin the public catalog request immediately while the browser prepares the page.
-  // The main catalog loader awaits this promise and uses the embedded catalog only as fallback.
-  window.__synergyCloudCatalogPromise = Promise.race([
+  // catalog-loader.js (injected into <head>) normally starts this request
+  // early and provides the cached-catalog fast path. Only start a request
+  // here when that loader did not run.
+  if (!window.__synergyCloudCatalogPromise) window.__synergyCloudCatalogPromise = Promise.race([
     fetch(SB_URL + '/rest/v1/catalog_state?select=payload&id=eq.main', {
       method: 'GET',
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
