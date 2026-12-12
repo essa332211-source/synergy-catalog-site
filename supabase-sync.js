@@ -222,5 +222,166 @@
       : Promise.race([fresh, after(4000, null)]);
   }
 
+
+  /* ================= storefront order capture =================
+     When a customer presses send/order on the storefront, also save the
+     order into the owner's history (Supabase `orders` table, anon
+     INSERT-only policy) while WhatsApp opens exactly as before.
+     Fire-and-forget with keepalive so ordering is never blocked; on
+     failure the order queues in localStorage and retries on the next
+     visit / when back online. Double-clicks are deduped by content
+     hash within a short window, and by primary key on retry. */
+  const ORDER_QUEUE_KEY = 'synergy_storefront_order_queue_v1';
+  let lastCapturedOrder = { hash: '', at: 0 };
+
+  function readOrderQueue() {
+    try {
+      const q = JSON.parse(window.localStorage.getItem(ORDER_QUEUE_KEY) || '[]');
+      return Array.isArray(q) ? q : [];
+    } catch (_) { return []; }
+  }
+  function writeOrderQueue(queue) {
+    try {
+      window.localStorage.setItem(ORDER_QUEUE_KEY, JSON.stringify(queue.slice(-50)));
+    } catch (_) {}
+  }
+  function postStorefrontOrder(row) {
+    return fetch(SB_URL + '/rest/v1/orders', {
+      method: 'POST',
+      headers: {
+        apikey: SB_KEY,
+        Authorization: 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(row),
+      keepalive: true
+    }).then(response => {
+      /* 409 = same id already saved (retry after an ambiguous failure). */
+      if (!response.ok && response.status !== 409) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return true;
+    });
+  }
+  async function flushOrderQueue() {
+    let queue = readOrderQueue();
+    if (!queue.length || !navigator.onLine) return;
+    const remaining = [];
+    for (const row of queue) {
+      try { await postStorefrontOrder(row); }
+      catch (_) { remaining.push(row); }
+    }
+    writeOrderQueue(remaining);
+  }
+  function fieldValue(ids, globalValue) {
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el && String(el.value || '').trim()) return String(el.value).trim();
+    }
+    return String(globalValue || '').trim();
+  }
+  function buildStorefrontOrder() {
+    try {
+      if (typeof currentProducts === 'undefined' || !Array.isArray(currentProducts)) return null;
+      const items = currentProducts.filter(p => p && Number(p.orderedQty) > 0 && !p.isHidden);
+      if (!items.length) return null;
+      const rateValue = (typeof exchangeRate !== 'undefined' && Number(exchangeRate) > 0)
+        ? Number(exchangeRate) : 15600;
+      let totalUSD = 0, totalSYP = 0;
+      const lines = items.map(p => {
+        let lineUSD = Number(p.orderedQty) * (Number(p.unitPriceUSD) || 0);
+        let lineSYP = lineUSD * rateValue;
+        let boxQty = 1;
+        try {
+          if (typeof getProductOrderTotals === 'function') {
+            const totals = getProductOrderTotals(p);
+            lineUSD = totals.lineUSD; lineSYP = totals.lineSYP;
+          }
+        } catch (_) {}
+        try {
+          if (typeof getBoxInfo === 'function') boxQty = getBoxInfo(p).qty || 1;
+        } catch (_) {}
+        totalUSD += lineUSD; totalSYP += lineSYP;
+        const line = {
+          id: String(p.id),
+          name: String(p.name || '').slice(0, 200),
+          brand: String(p.brand || p.category || '').slice(0, 100),
+          qty: Number(p.orderedQty),
+          unitPriceUSD: Number(p.unitPriceUSD) || 0,
+          boxQty,
+          lineUSD
+        };
+        if (p.flavorQuantities && Object.keys(p.flavorQuantities).length) {
+          line.flavorQuantities = p.flavorQuantities;
+        }
+        return line;
+      });
+      const name = fieldValue(['currentOrderNameInput', 'invCustomerNameInput'],
+        typeof currentOrderName !== 'undefined' ? currentOrderName : '');
+      const phone = fieldValue(['invCustomerPhoneInput'],
+        typeof activeInvoiceCustomerPhone !== 'undefined' ? activeInvoiceCustomerPhone : '');
+      const notes = fieldValue(['invNotesInput'],
+        typeof activeInvoiceCustomNotes !== 'undefined' ? activeInvoiceCustomNotes : '');
+      const now = new Date();
+      return {
+        id: 'web-' + now.getTime() + '-' + Math.floor(Math.random() * 1e6),
+        created_at: now.toISOString(),
+        customer_name: name ? name.slice(0, 120) : null,
+        customer_phone: phone ? phone.slice(0, 40) : null,
+        notes: notes ? notes.slice(0, 500) : null,
+        lines,
+        total_usd: Math.round(totalUSD * 100) / 100,
+        total_syp: Math.round(totalSYP),
+        exchange_rate: rateValue,
+        source: 'storefront',
+        deleted: false,
+        updated_at: now.toISOString()
+      };
+    } catch (_) { return null; }
+  }
+  function captureStorefrontOrder() {
+    const row = buildStorefrontOrder();
+    if (!row) return false;
+    const hash = JSON.stringify([row.customer_name, row.lines, row.total_usd]);
+    const now = Date.now();
+    if (hash === lastCapturedOrder.hash && now - lastCapturedOrder.at < 10000) {
+      return false;
+    }
+    lastCapturedOrder = { hash, at: now };
+    postStorefrontOrder(row).catch(() => {
+      const queue = readOrderQueue();
+      if (!queue.some(q => q.id === row.id)) {
+        queue.push(row);
+        writeOrderQueue(queue);
+      }
+    });
+    return true;
+  }
+  document.addEventListener('click', event => {
+    try {
+      const btn = event.target && event.target.closest
+        ? event.target.closest('button,a') : null;
+      if (!btn) return;
+      const onclick = (btn.getAttribute && btn.getAttribute('onclick')) || '';
+      const isSend = btn.id === 'btnCartSendAlways' ||
+        /(sendOrderDirectlyToWhatsApp|shareCurrentOrderInvoiceImageWhatsApp|shareInvoiceViaWhatsApp|sendInvoiceTextToWhatsApp)\s*\(/.test(onclick);
+      if (!isSend) return;
+      /* Re-sending an old history invoice is not a new customer order. */
+      if (typeof activeInvoiceOrderRecord !== 'undefined' &&
+          activeInvoiceOrderRecord && activeInvoiceOrderRecord._fromHistory &&
+          /(shareInvoiceViaWhatsApp|sendInvoiceTextToWhatsApp)\s*\(/.test(onclick)) return;
+      captureStorefrontOrder();
+    } catch (_) { /* never break ordering */ }
+  }, true);
+  window.addEventListener('online', flushOrderQueue);
+  flushOrderQueue();
+  window.__synergyOrderCapture = {
+    build: buildStorefrontOrder,
+    capture: captureStorefrontOrder,
+    flush: flushOrderQueue,
+    queue: readOrderQueue
+  };
+
   showSession();
 })();
