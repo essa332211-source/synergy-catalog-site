@@ -172,26 +172,55 @@
     }
   });
 
-  // catalog-loader.js (injected into <head>) normally starts this request
-  // early and provides the cached-catalog fast path. Only start a request
-  // here when that loader did not run.
-  if (!window.__synergyCloudCatalogPromise) window.__synergyCloudCatalogPromise = Promise.race([
-    fetch(SB_URL + '/rest/v1/catalog_state?select=payload&id=eq.main', {
+  // catalog-loader.js (injected into <head> by the Pages workflow) normally
+  // starts this request early. When it did not run, do the same work here:
+  // render from the cached cloud catalog after at most 900ms instead of
+  // blocking first paint on a slow network, and store the fresh copy for
+  // the next visit. First visit (no cache) waits up to 4s, then falls back
+  // to the catalog embedded in the page.
+  if (!window.__synergyCloudCatalogPromise) {
+    const CACHE_KEY = 'synergy_cloud_catalog_cache_v1';
+    let cached = null;
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(CACHE_KEY) || 'null');
+      if (parsed && Array.isArray(parsed.products) && parsed.products.length) {
+        cached = parsed.products;
+      }
+    } catch (_) {}
+    const writeCache = products => {
+      try {
+        window.localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), products }));
+      } catch (_) {
+        try {
+          const slim = products.map(p => (
+            p && typeof p.image === 'string' && p.image.startsWith('data:')
+              ? { ...p, image: '' } : p
+          ));
+          window.localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), products: slim }));
+        } catch (__) {}
+      }
+    };
+    const fresh = fetch(SB_URL + '/rest/v1/catalog_state?select=payload&id=eq.main', {
       method: 'GET',
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
-      cache: 'no-store'
+      cache: 'no-cache'
     }).then(async response => {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const rows = await response.json();
       const products = rows && rows[0] && rows[0].payload && rows[0].payload.products;
       if (!Array.isArray(products) || !products.length) return null;
+      writeCache(products);
       return products;
-    }),
-    new Promise(resolve => setTimeout(() => resolve(null), 7000))
-  ]).catch(error => {
-    console.warn('Supabase catalog startup fallback:', error.message);
-    return null;
-  });
+    }).catch(error => {
+      console.warn('Supabase catalog startup fallback:', error.message);
+      return null;
+    });
+    const after = (ms, value) => new Promise(resolve => setTimeout(() => resolve(value), ms));
+    window.__synergyCloudCatalogFreshPromise = fresh;
+    window.__synergyCloudCatalogPromise = cached
+      ? Promise.race([fresh.then(products => products || cached), after(900, cached)])
+      : Promise.race([fresh, after(4000, null)]);
+  }
 
   showSession();
 })();
