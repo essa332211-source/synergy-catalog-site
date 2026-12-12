@@ -1,171 +1,1382 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>إدارة كتالوج سينرجي</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172033;font-family:Tahoma,Arial,sans-serif}
-header{background:#063b35;color:white;padding:18px 16px}header h1{font-size:21px;margin:0 0 6px}header p{margin:0;color:#c9e8df;font-size:13px}
-main{max-width:1100px;margin:18px auto;padding:0 12px}.panel{background:white;border:1px solid #dbe3e9;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 3px 12px #0f172a0b}
-input,textarea,button{font:inherit}input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:5px 0 10px;background:#fff}textarea{min-height:300px;direction:ltr;text-align:left;font:13px/1.5 monospace}
-button{border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer;background:#e2e8f0;color:#172033;font-weight:700}button.primary{background:#08745f;color:#fff}button.danger{background:#fee2e2;color:#991b1b}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.muted{color:#64748b;font-size:13px}.status{padding:10px;border-radius:9px;background:#eff6ff;color:#1e40af;margin-top:8px;white-space:pre-wrap}
-.layout{display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,2fr);gap:14px}.items{max-height:75vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));align-content:start;gap:10px;padding:10px}.item{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;min-height:190px;padding:10px;margin:0;text-align:right;white-space:normal;background:#fff;border:1px solid #dbe3e9;border-radius:13px;box-shadow:0 2px 7px #0f172a0a}.item.active{border:2px solid #08745f;background:#f0fdfa;box-shadow:0 0 0 2px #0f766e18}.item img{width:100%;height:105px;object-fit:contain;background:#f8fafc;border-radius:9px}.item .card-name{font-weight:800;font-size:13px;line-height:1.5;min-height:38px;overflow-wrap:anywhere}.item .card-brand{font-size:11px;color:#64748b}.item .card-price{font-size:12px;color:#08745f;font-weight:800}.item .card-state{font-size:11px;color:#92400e;background:#fef3c7;border-radius:20px;padding:3px 7px;align-self:flex-start}#visualEditor label{display:block;font-size:13px;font-weight:700;flex:1;min-width:130px}#visualEditor input,#visualEditor select{display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;margin:5px 0 10px;background:#fff}#visualEditor input[type=checkbox]{display:inline-block}.previewCard{display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc}.previewCard img{width:76px;height:76px;object-fit:contain;background:white;border-radius:9px}.previewCard strong{display:block;color:#08745f;margin-top:5px}#visibilityFilter{max-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white}.item{display:block;width:100%;text-align:right;background:#f8fafc;margin:4px 0;border:1px solid #e2e8f0}.item.active{border-color:#0f766e;background:#ccfbf1}.product-item-wrap{min-width:0;display:flex;flex-direction:column;gap:8px}.product-item-wrap.selected{grid-column:1/-1}.product-item-wrap.selected>.item{width:min(100%,240px);justify-self:start}.product-item-wrap #visualEditor{width:100%;min-width:0;margin:0}
-@media(max-width:700px){.layout{grid-template-columns:1fr}.items{max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.item{min-height:175px;padding:8px}.item img{height:88px}textarea{min-height:250px}}
-.items #visualEditor.visual-editor-inline{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;}
-</style><script src="./supabase-config.js?v=20261211"></script>
+:root{
+  --bg:#f1f5f9; --card:#fff; --ink:#172033; --muted:#64748b; --line:#dbe3e9;
+  --dark:#0f172a; --dark2:#1e293b; --orange:#ff7828; --orange2:#ea580c;
+  --green:#08745f; --green-bg:#ecfdf5; --red:#b91c1c; --red-bg:#fef2f2;
+  --amber:#92400e; --amber-bg:#fef3c7; --blue-bg:#eff6ff; --blue:#1e40af;
+  --radius:14px; --shadow:0 2px 8px rgba(15,23,42,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  padding-bottom:28px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:60;color:#fff;
+  background:linear-gradient(135deg,var(--dark),var(--dark2));
+  border-bottom:3px solid var(--orange);box-shadow:0 4px 16px rgba(15,23,42,.25)}
+.header-inner{max-width:1150px;margin:0 auto;padding:10px 12px}
+.header-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:170px}
+.brand-logo{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;font-weight:900;font-size:1.25rem;color:#fff;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  box-shadow:0 4px 10px rgba(255,120,40,.45)}
+.brand h1{font-size:1.05rem;margin:0;line-height:1.25}
+.brand .sub{font-size:.72rem;color:#fdba74;font-weight:700}
+.header-meta{font-size:.78rem;color:#cbd5e1;line-height:1.5}
+.header-meta b{color:#fff}
+.btn{border:0;border-radius:10px;padding:10px 14px;min-height:44px;font-weight:800;
+  background:#e2e8f0;color:var(--ink);display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;
+  box-shadow:0 4px 12px rgba(255,120,40,.35)}
+.btn-green{background:var(--green);color:#fff}
+.btn-danger{background:var(--red-bg);color:var(--red)}
+.btn-plain{background:#fff;border:1px solid var(--line)}
+.publish-row{display:flex;gap:8px;margin-top:9px;align-items:stretch}
+#publishBtn{flex:1;font-size:1rem;min-height:50px}
+#addBtn{min-height:50px;background:#fff;color:var(--dark)}
+.dirty-pill{background:#fff;color:var(--orange2);border-radius:999px;
+  padding:1px 9px;font-size:.82rem;font-weight:900}
+
+/* ---------- layout / panels ---------- */
+main{max-width:1150px;margin:0 auto;padding:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.login-wrap{max-width:440px;margin:26px auto}
+.login-wrap h2{margin:0 0 4px;font-size:1.25rem}
+.muted{color:var(--muted);font-size:.85rem;line-height:1.6}
+label.field{display:block;font-size:.86rem;font-weight:800;margin:0 0 12px}
+label.field>span{display:block;margin-bottom:5px}
+input[type=text],input[type=email],input[type=password],input[type=number],
+input[type=url],input[type=search],select,textarea{
+  width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:11px;background:#fff;
+  color:var(--ink);font-size:16px;min-height:48px;outline:none}
+input:focus,select:focus{border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(255,120,40,.18)}
+input[readonly]{background:#f8fafc;color:var(--muted)}
+.status{padding:11px 13px;border-radius:11px;background:var(--blue-bg);color:var(--blue);
+  margin:10px 0;white-space:pre-wrap;line-height:1.65;font-size:.9rem;font-weight:600}
+.status.ok{background:var(--green-bg);color:#065f46}
+.status.err{background:var(--red-bg);color:var(--red)}
+.status.warn{background:var(--amber-bg);color:var(--amber)}
+.banner{display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  padding:12px 13px;border-radius:11px;background:var(--amber-bg);color:var(--amber);
+  margin:10px 0;font-weight:700;line-height:1.6;font-size:.92rem}
+.banner .grow{flex:1;min-width:200px}
+
+/* ---------- toolbar / chips ---------- */
+.toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px;box-shadow:var(--shadow);margin-bottom:12px}
+.search-row{display:flex;gap:8px}
+.search-row .search-box{flex:1;position:relative}
+.search-row .search-box span{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  pointer-events:none}
+.search-row input{padding-right:38px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;padding:8px 14px;min-height:40px;font-weight:800;font-size:.86rem}
+.chip .n{color:var(--muted);font-size:.76rem;font-weight:700}
+.chip.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.chip.active .n{color:#fdba74}
+.chip.warn-chip{border-color:#f59e0b;color:var(--amber);background:#fffbeb}
+.chip.warn-chip.active{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.chip.warn-chip.active .n{color:#fff7ed}
+.vis-row{display:flex;gap:7px;padding-top:8px;flex-wrap:wrap}
+.result-line{font-size:.82rem;color:var(--muted);font-weight:700;padding:8px 2px 0}
+
+/* ---------- product grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{position:relative;text-align:right;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:10px;min-height:196px;
+  display:flex;flex-direction:column;gap:5px;width:100%}
+.card:active{border-color:var(--orange)}
+.card img{width:100%;height:104px;object-fit:contain;background:#f8fafc;border-radius:10px}
+.card .no-img{height:104px;border-radius:10px;background:#f8fafc;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;
+  border:1.5px dashed var(--line);text-align:center;padding:6px}
+.card .name{font-weight:800;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:2.7em}
+.card .brand-name{font-size:.76rem;color:var(--muted);font-weight:700}
+.card .prices{margin-top:auto;font-size:.82rem;line-height:1.65}
+.card .prices .unit{color:var(--green);font-weight:900}
+.card .prices .box{color:var(--muted);font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.72rem;
+  font-weight:900;align-self:flex-start}
+.badge-hidden{background:var(--amber-bg);color:var(--amber)}
+.badge-susp{background:var(--red-bg);color:var(--red)}
+.badge-offer-fire{background:#fee2e2;color:#b91c1c}
+.badge-offer-discount{background:#dcfce7;color:#15803d}
+.badge-offer-gift{background:#f3e8ff;color:#7e22ce}
+.badge-offer-star{background:#ffedd5;color:#c2410c}
+.badge-offer-new{background:#dbeafe;color:#1d4ed8}
+.dirty-dot{position:absolute;top:10px;left:10px;width:13px;height:13px;border-radius:50%;
+  background:var(--orange);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);font-weight:700;
+  padding:36px 12px;background:var(--card);border:1.5px dashed var(--line);
+  border-radius:var(--radius)}
+
+/* ---------- editor sheet ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;
+  display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-height:94dvh;overflow-y:auto;
+  border-radius:20px 20px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.3);
+  animation:sheet-up .22s ease}
+@keyframes sheet-up{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:720px){
+  .overlay{align-items:center;padding:18px}
+  .sheet{max-width:660px;border-radius:20px;max-height:92dvh}
+}
+.sheet-head{position:sticky;top:0;background:#fff;z-index:2;display:flex;align-items:center;
+  gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sheet-head h2{flex:1;margin:0;font-size:1.05rem;line-height:1.4;overflow-wrap:anywhere}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+  background:#f8fafc;font-size:1.05rem;flex-shrink:0}
+.sheet-body{padding:14px 16px 6px}
+.sheet-foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:8px;flex-wrap:wrap}
+.sheet-foot .btn{flex:1;min-width:104px;min-height:52px;font-size:1rem}
+.sheet-foot .btn-danger{flex:0 1 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr 1fr;gap:8px}}
+.img-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.img-preview{width:112px;height:112px;flex-shrink:0;border-radius:14px;background:#f8fafc;
+  border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;color:var(--muted);font-size:1.7rem}
+.img-preview img{width:100%;height:100%;object-fit:contain;background:#fff}
+.img-actions{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.img-actions .btn{width:100%}
+.price-hint{background:var(--green-bg);color:#065f46;border-radius:11px;padding:10px 12px;
+  font-weight:800;font-size:.9rem;line-height:1.7;margin:-2px 0 12px}
+.rate-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.rate-row label{font-weight:800;font-size:.86rem;white-space:nowrap}
+.rate-row input{max-width:150px}
+.offer-box{background:#fff7ed;border:1.5px dashed #fdba74;border-radius:12px;
+  padding:12px;margin-bottom:12px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preset{border:1px solid #fed7aa;background:#fff;border-radius:999px;padding:7px 12px;
+  min-height:38px;font-weight:800;font-size:.82rem}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#fffbeb;border:1.5px dashed #fcd34d;border-radius:12px;padding:12px;
+  margin-bottom:12px;font-weight:800;font-size:.9rem;line-height:1.6}
+.switch-row input{width:26px;height:26px;accent-color:var(--orange);flex-shrink:0}
+details.advanced{border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  margin-bottom:14px;background:#f8fafc}
+details.advanced summary{font-weight:900;cursor:pointer;padding:6px 0;min-height:36px}
+.form-err{background:var(--red-bg);color:var(--red);border-radius:11px;padding:10px 12px;
+  font-weight:800;line-height:1.65;margin-bottom:12px;font-size:.9rem}
+</style>
+<script src="./supabase-config.js"></script>
 </head>
 <body>
-<header><h1>لوحة إدارة كتالوج سينرجي</h1><p>إدارة المواد المنشورة على الموقع — الصلاحية محصورة بحساب المدير</p></header>
-<main>
-<section class="panel" id="loginPanel"><h3>تسجيل دخول الإدارة</h3><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد المعتمد"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور Supabase"><button class="primary" id="login" type="button">تسجيل الدخول</button><div class="status" id="loginStatus">سجّل الدخول بحساب المدير المعتمد.</div></section>
-<section class="panel" id="appPanel" hidden>
-<div class="row"><div><b id="count">الكتالوج</b><div class="muted" id="updated"></div></div><div style="text-align:left"><button id="refresh">تحديث</button><button id="logout">خروج</button></div></div>
-<div class="status" id="status">تم تسجيل الدخول.</div>
-<div class="row"><input id="search" placeholder="ابحث باسم المادة أو الشركة"><select id="visibilityFilter" aria-label="تصفية المواد"><option value="all">كل المواد</option><option value="visible">المواد الظاهرة</option><option value="hidden">المواد المخفية</option></select><button class="primary" id="add">＋ مادة جديدة</button><button class="primary" id="save">حفظ ونشر التعديلات</button></div>
-<div class="layout"><div class="panel items" id="items"></div></div><div id="editorHome"><div class="panel" id="visualEditor" hidden><div class="row"><b id="editorTitle">اختر مادة للتعديل</b><button class="danger" id="delete">حذف المادة</button></div><div class="row"><label>اسم المادة<input id="fName"></label><label>الشركة / التصنيف<input id="fBrand"></label></div><div class="row"><label>سعر العلبة بالدولار<input id="fBox" type="number" step="0.01" min="0"></label><label>الكمية بالعلبة<input id="fBoxQty" type="number" step="1" min="1" placeholder="مثال: 12"></label><label>سعر القطعة بالدولار <small class="muted">(يُحسب تلقائياً)</small><input id="fUnit" type="number" step="0.0001" readonly></label></div><div class="row"><label>الحد الأدنى للبيع<input id="fMin" type="number" min="1"></label><label>ترتيب الظهور<input id="fSort" type="number" step="1"></label></div><div class="row"><label>كود المادة<input id="fCode"></label><label>النكهات<input id="fFlavors" placeholder="افصل بينها بفاصلة"></label></div><div id="productPreview" class="previewCard"><img id="previewCardImage" alt="معاينة المادة" style="display:none"><div><b id="previewCardName">معاينة المادة</b><div id="previewCardBrand" class="muted">الشركة</div><strong id="previewCardPrice">السعر سيظهر هنا</strong></div></div><label>رابط الصورة<input id="fImage" placeholder="رابط صورة أو ارفع صورة"></label><input id="fImageFile" type="file" accept="image/*"><img id="fPreview" alt="معاينة الصورة" style="display:none;max-width:150px;max-height:150px;object-fit:contain"><label><input id="fHidden" type="checkbox" style="width:auto"> إخفاء المادة عن الزوار</label><div class="row"><button class="primary" id="apply">اعتماد التعديلات</button><button id="toggleHidden">إخفاء / إظهار</button><button id="clearImage">إزالة الصورة</button></div><p class="muted">التعديلات محلية حتى تضغط حفظ ونشر التعديلات.</p></div></div></div>
-</section>
-</main>
-<script>
-(()=>{'use strict';
-const CONFIG=window.SUPABASE_CONFIG;
-if(!CONFIG?.url||!CONFIG?.publishableKey){document.getElementById('loginStatus').textContent='إعداد الاتصال غير مكتمل: ملف supabase-config.js لم يصل إلى الصفحة. تحقق من تحميل الملف ثم حدّث الصفحة.';document.getElementById('login').disabled=true;return;}
-const URL=CONFIG.url.replace(/\/$/,'');
-const KEY=CONFIG.publishableKey;
-const BUCKET='synergy-catalog';
-let session=null,products=[],selected=-1,updatedAt='',saving=false;
-const $=id=>document.getElementById(id);
-function say(id,msg){const el=$(id);if(el){el.textContent=msg;return}const fallback=$('loginStatus');if(fallback)fallback.textContent=msg;console.warn('Missing status element:',id,msg)}
-function headers(token){return {apikey:KEY,Authorization:'Bearer '+(token||KEY),'Content-Type':'application/json'}}
-async function api(path,opts={}){const res=await fetch(URL+path,{...opts,headers:{...headers(session?.access_token),...(opts.headers||{})}});const t=await res.text();let j;try{j=t?JSON.parse(t):null}catch{}if(!res.ok)throw Error(j?.message||j?.msg||t||('HTTP '+res.status));return j}
-async function verifyAdmin(){let a;try{a=await api('/rest/v1/catalog_admins?select=user_id&user_id=eq.'+encodeURIComponent(session.user.id));}catch(e){throw Error('تم التحقق من كلمة المرور، لكن تعذر فحص صلاحية المدير في قاعدة البيانات: '+e.message)}if(!Array.isArray(a)||!a.length)throw Error('كلمة المرور صحيحة، لكن هذا الحساب غير مضاف كمدير. أضف حسابك من Supabase SQL Editor باستخدام أمر INSERT الموجود في ملف supabase_synergy_setup_v17.sql، ثم سجّل الدخول مجدداً.');}
-async function load(){say('status','جارٍ تحميل المواد...');const rows=await api('/rest/v1/catalog_state?select=payload,updated_at&id=eq.main');let message='';if(!rows?.length){say('status','لا توجد نسخة سحابية. جارٍ قراءة المواد الأصلية...');const source=await fetch('./index.html',{cache:'no-store'});if(!source.ok)throw Error('تعذر قراءة الكتالوج الأصلي من index.html (HTTP '+source.status+').');const html=await source.text();const marker='<script type=\"application/json\" id=\"synergy-products-data\">';const start=html.indexOf(marker);if(start<0)throw Error('لم يتم العثور على بيانات المواد الأصلية داخل index.html.');const bodyStart=html.indexOf('>',start)+1;const bodyEnd=html.indexOf('<\/script>',bodyStart);if(bodyStart===0||bodyEnd<0)throw Error('تعذر قراءة كتلة بيانات المواد الأصلية.');const original=JSON.parse(html.slice(bodyStart,bodyEnd));if(!Array.isArray(original)||!original.length)throw Error('بيانات المواد الأصلية فارغة أو غير صالحة.');products=original;updatedAt='';message='لم توجد نسخة سحابية. تم تحميل '+products.length+' مادة أصلية محلياً دون نشرها. راجع القائمة ثم اضغط «حفظ ونشر التعديلات» لإنشاء النسخة السحابية.';}else{products=Array.isArray(rows[0].payload?.products)?rows[0].payload.products:[];updatedAt=rows[0].updated_at||'';message='تم تحميل '+products.length+' مادة من النسخة السحابية.';}selected=-1;$('editorTitle').textContent='اختر مادة للتعديل';['fName','fBrand','fUnit','fBox','fMin','fSort','fCode','fFlavors','fImage'].forEach(id=>$(id).value='');$('fHidden').checked=false;previewImage('');render();say('status',message);}
-function render(){
- const q=$('search').value.trim().toLowerCase(),filter=$('visibilityFilter').value;
- $('count').textContent='عدد المواد: '+products.length;
- $('updated').textContent=updatedAt?'آخر تحديث: '+new Date(updatedAt).toLocaleString('ar'):'لا توجد نسخة سحابية منشورة بعد';
- // احتفظ بعنصر المحرر قبل تنظيف البطاقات، لأنه ينتقل إلى البطاقة المحددة.
- const editor=$('visualEditor');
- const editorHome=$('editorHome');
- const box=$('items');
- editor.hidden=true;
- editorHome.appendChild(editor);
- box.innerHTML='';
- // نفس ترتيب الكتالوج الافتراضي حرفياً: sortOrder، ثم ترتيب المصفوفة الأصلية للمواد التي بلا ترتيب.
- const originalPositions=new Map(products.map((p,i)=>[p,i]));
- const ordered=[...products].sort((a,b)=>{
-  const key=p=>typeof p.sortOrder==='number'?p.sortOrder:1e6+originalPositions.get(p);
-  return key(a)-key(b);
- });
- ordered.forEach(p=>{
-  const i=originalPositions.get(p);
-  if(q&&!JSON.stringify(p).toLowerCase().includes(q))return;
-  if(filter==='hidden'&&!p.isHidden)return;
-  if(filter==='visible'&&p.isHidden)return;
-  const wrap=document.createElement('div');wrap.className='product-item-wrap'+(selected===i?' selected':'');
-  const b=document.createElement('button');b.type='button';b.className='item'+(selected===i?' active':'');
-  const im=document.createElement('img');im.alt='';im.loading='lazy';
-  if(p.image){im.src=p.image;im.onerror=()=>{im.style.display='none'}}else{im.style.visibility='hidden'}
-  const nm=document.createElement('div');nm.className='card-name';nm.textContent=p.name||('مادة '+(i+1));
-  const br=document.createElement('div');br.className='card-brand';br.textContent=p.brand||p.category||'بدون شركة';
-  const pr=document.createElement('div');pr.className='card-price';pr.textContent=p.unitPriceUSD?'سعر القطعة: '+p.unitPriceUSD:'السعر غير محدد';
-  b.append(im,nm,br,pr);
-  if(p.isHidden){const st=document.createElement('span');st.className='card-state';st.textContent='🙈 مخفية';b.append(st)}
-  b.onclick=()=>choose(i);
-  wrap.appendChild(b);
-  box.appendChild(wrap);
-  // يظهر المحرر مباشرة بعد بطاقة المادة المحددة، بعرض كامل الشبكة.
-  if(selected===i){
-   editor.hidden=false;
-   editor.classList.add('visual-editor-inline');
-   box.appendChild(editor);
-  }
- });
- if(!box.children.length)box.textContent='لا توجد نتائج.';
-}
-function choose(i){selected=i;const p=products[i];$('editorTitle').textContent=(p.name||'مادة')+' — تعديل';$('fName').value=p.name||'';$('fBrand').value=p.brand||p.category||'';$('fBox').value=p.customBoxPriceUSD??'';$('fBoxQty').value=p.customBoxQty??((String(p.pack||'').match(/(?:العلبة|الرزمة|الكيس)\s*:\s*(\d+)/)||[])[1]||'');$('fUnit').value=p.unitPriceUSD??'';updatePiecePrice();$('fMin').value=p.minSaleQty||1;$('fSort').value=p.sortOrder??'';$('fCode').value=p.code||'';$('fFlavors').value=(p.flavors||[]).join('، ');$('fImage').value=p.image||'';$('fHidden').checked=Boolean(p.isHidden);previewImage(p.image||'');render();}
-function updatePiecePrice(){
- const box=Number($('fBox').value),qty=Number($('fBoxQty').value);
- if($('fBox').value.trim()!==''&&Number.isFinite(box)&&box>0&&Number.isInteger(qty)&&qty>0){$('fUnit').value=(box/qty).toFixed(4)}
- else{$('fUnit').value=selected>=0&&products[selected]?products[selected].unitPriceUSD??'':''}
- const previewPrice=$('previewCardPrice');if(previewPrice)previewPrice.textContent=$('fUnit').value?'سعر القطعة: '+$('fUnit').value:'أدخل سعر العلبة والكمية لحساب سعر القطعة';
-}
-$('fBox').addEventListener('input',updatePiecePrice);
-$('fBoxQty').addEventListener('input',updatePiecePrice);
-function previewImage(src){
- const im=$('fPreview'),card=$('previewCardImage');
- if(src){im.src=src;im.style.display='block';card.src=src;card.style.display='block'}
- else{im.removeAttribute('src');im.style.display='none';card.removeAttribute('src');card.style.display='none'}
- $('previewCardName').textContent=$('fName').value.trim()||'معاينة المادة';
- $('previewCardBrand').textContent=$('fBrand').value.trim()||'الشركة';
- $('previewCardPrice').textContent=$('fUnit').value?'سعر القطعة: '+$('fUnit').value:'السعر سيظهر هنا';
-}
-$('login').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){say('loginStatus','أدخل البريد وكلمة المرور.');return}const btn=$('login');btn.disabled=true;btn.textContent='جارٍ التحقق...';say('loginStatus','جارٍ الاتصال بخدمة تسجيل الدخول...');try{const res=await fetch(URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});let auth={};try{auth=await res.json()}catch{}if(!res.ok){const code=auth.error_code||auth.code||'';const msg=auth.msg||auth.message||auth.error_description||'';if(code==='email_not_confirmed'||/email not confirmed/i.test(msg))throw Error('البريد الإلكتروني غير مؤكّد. أكّده من Supabase Authentication ثم أعد المحاولة.');if(res.status===400||/invalid login credentials/i.test(msg))throw Error('البريد أو كلمة المرور غير صحيحة.');throw Error(msg||('تعذر تسجيل الدخول (HTTP '+res.status+').'));}if(!auth.access_token||!auth.user?.id)throw Error('استجابة تسجيل الدخول غير مكتملة من Supabase.');session=auth;say('loginStatus','تم التحقق من كلمة المرور. جارٍ فحص صلاحية المدير...');await verifyAdmin();sessionStorage.setItem('synergy_admin_session',JSON.stringify(session));$('loginPanel').hidden=true;$('appPanel').hidden=false;$('password').value='';await load()}catch(e){session=null;sessionStorage.removeItem('synergy_admin_session');say('loginStatus','تعذر الدخول: '+(e.message||'خطأ غير معروف'))}finally{btn.disabled=false;btn.textContent='تسجيل الدخول'}};
-$('logout').onclick=()=>{session=null;sessionStorage.removeItem('synergy_admin_session');$('appPanel').hidden=true;$('loginPanel').hidden=false;say('loginStatus','تم تسجيل الخروج.')};
-$('refresh').onclick=()=>load().catch(e=>say('status','تعذر التحديث: '+e.message));
-$('search').oninput=render;$('visibilityFilter').onchange=render;['fName','fBrand','fUnit'].forEach(id=>$(id).oninput=()=>previewImage($('fImage').value.trim()));
-$('add').onclick=()=>{const p={id:'new-'+Date.now(),name:'مادة جديدة',brand:'عام',category:'عام',code:'',pack:'العلبة: 1 قطعة',unitPriceUSD:0.01,minSaleQty:1,minSale:'قطعة',minSaleNote:'1 قطعة',flavors:[],flavorQuantities:{},selectedFlavor:null,orderedQty:0,image:''};products.push(p);choose(products.length-1);say('status','أُضيفت مادة جديدة محلياً. أكمل بياناتها ثم اعتمدها وانشر.')};
-function applyEditor(){
- if(selected<0||!products[selected])return true;
- const p=products[selected];
- const name=$('fName').value.trim(),brand=$('fBrand').value.trim();
- const boxRaw=$('fBox').value.trim(),qtyRaw=$('fBoxQty').value.trim();
- const qty=qtyRaw===''?0:Number(qtyRaw);
- const unit=boxRaw!==''&&qty>0?Number(boxRaw)/qty:Number($('fUnit').value);
- const minRaw=$('fMin').value.trim(),sortRaw=$('fSort').value.trim();
- if(!name){say('status','أدخل اسم المادة قبل اعتماد التعديلات.');$('fName').focus();return false}
- if(!Number.isFinite(unit)||unit<=0){say('status','أدخل سعر قطعة صحيحاً بالدولار.');$('fUnit').focus();return false}
- if(boxRaw!==''&&(!Number.isFinite(Number(boxRaw))||Number(boxRaw)<=0)){say('status','أدخل سعر علبة صحيحاً أكبر من صفر.');$('fBox').focus();return false}
- if(boxRaw!==''&&(!Number.isInteger(qty)||qty<1)){say('status','أدخل كمية صحيحة داخل العلبة.');$('fBoxQty').focus();return false}
- if(boxRaw===''&&qtyRaw!==''){say('status','أدخل سعر العلبة أولاً ليُحسب سعر القطعة.');$('fBox').focus();return false}
- if(minRaw!==''&&(!Number.isInteger(Number(minRaw))||Number(minRaw)<1)){say('status','الحد الأدنى للبيع يجب أن يكون رقماً صحيحاً لا يقل عن 1.');$('fMin').focus();return false}
- if(sortRaw!==''&&!Number.isFinite(Number(sortRaw))){say('status','تحقق من ترتيب الظهور.');$('fSort').focus();return false}
- p.name=name;
- if(brand){p.brand=brand}else{p.brand='عام'}
- p.unitPriceUSD=unit;
- if(boxRaw===''){delete p.customBoxPriceUSD;delete p.customBoxQty}else{p.customBoxPriceUSD=Number(boxRaw);p.customBoxQty=qty}
- if(minRaw===''){delete p.minSaleQty}else{p.minSaleQty=Number(minRaw)}
- if(sortRaw===''){delete p.sortOrder}else{p.sortOrder=Number(sortRaw)}
- p.code=$('fCode').value.trim();
- p.flavors=$('fFlavors').value.trim()?$('fFlavors').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean):[];
- p.image=$('fImage').value.trim();
- p.isHidden=$('fHidden').checked;
- previewImage(p.image||'');
- render();
- say('status','تم اعتماد تعديلات «'+p.name+'» محلياً. اضغط «حفظ ونشر التعديلات» لنشرها على الموقع.');
- return true;
-}
-$('apply').onclick=applyEditor;$('toggleHidden').onclick=()=>{if(selected<0)return;$('fHidden').checked=!$('fHidden').checked;$('visibilityFilter').value='all';applyEditor()};$('clearImage').onclick=()=>{$('fImage').value='';previewImage('')};$('fImage').oninput=()=>previewImage($('fImage').value.trim());$('fImageFile').onchange=()=>{const file=$('fImageFile').files?.[0];if(!file)return;if(file.size>5*1024*1024){say('status','الصورة أكبر من 5 ميغابايت.');return}const reader=new FileReader();reader.onload=()=>{$('fImage').value=String(reader.result);previewImage(String(reader.result));say('status','تم تجهيز الصورة محلياً. اعتمد التعديل ثم احفظ وانشر.')};reader.readAsDataURL(file)};
-$('delete').onclick=()=>{if(selected<0)return;if(!confirm('تأكيد حذف المادة المحددة؟'))return;products.splice(selected,1);selected=-1;$('editorTitle').textContent='اختر مادة للتعديل';['fName','fBrand','fUnit','fBox','fMin','fSort','fCode','fFlavors','fImage'].forEach(id=>$(id).value='');previewImage('');render();say('status','حُذفت محلياً. اضغط حفظ ونشر لتأكيد الحذف على الموقع.')};
 
-$('save').onclick=async()=>{
- if(!session||saving)return;
- if(!confirm('سيتم نشر التعديلات لجميع زوار الكتالوج. متابعة؟'))return;
- if(selected>=0&&!applyEditor())return;
- const btn=$('save');
- saving=true;btn.disabled=true;btn.textContent='جارٍ التحقق والنشر...';
- try{
-  const payload={products:products.map(p=>{const x=JSON.parse(JSON.stringify(p));if('orderedQty'in x)x.orderedQty=0;if('flavorQuantities'in x)x.flavorQuantities={};return x}),version:2,source:'synergy-catalog',savedAt:new Date().toISOString()};
-  const stamp=new Date().toISOString();
-  await api('/rest/v1/catalog_state?on_conflict=id',{
-   method:'POST',
-   headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-   body:JSON.stringify({id:'main',payload,updated_at:stamp,updated_by:session.user.id})
-  });
-  say('status','تم إرسال البيانات. جارٍ قراءة النسخة المنشورة للتحقق...');
-  const rows=await api('/rest/v1/catalog_state?select=payload,updated_at&id=eq.main');
-  if(!Array.isArray(rows)||rows.length!==1||!Array.isArray(rows[0]?.payload?.products))throw Error('لم تصل نسخة صالحة من قاعدة البيانات بعد الحفظ.');
-  const canonical=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k)=>(o[k]=v[k],o),{}):v);
-  if(canonical(rows[0].payload)!==canonical(payload))throw Error('التحقق فشل: النسخة المقروءة لا تطابق البيانات التي أُرسلت. لم أعتبر النشر ناجحاً؛ أعد التحديث وافحص النسخة قبل أي تعديل جديد.');
-  products=rows[0].payload.products;
-  updatedAt=rows[0].updated_at||stamp;
-  if(selected>=products.length)selected=-1;
-  render();
-  say('status','تم النشر والتحقق بنجاح ✓ عدد المواد: '+products.length+' — النسخة المنشورة مطابقة للتعديلات.');
- }catch(e){say('status','تعذر تأكيد النشر: '+(e.message||'خطأ غير معروف')+'\nاستخدم «تحديث» قبل إعادة المحاولة حتى لا تعمل على نسخة قديمة.')}
- finally{saving=false;btn.disabled=false;btn.textContent='حفظ ونشر التعديلات'}
+<header>
+  <div class="header-inner">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-logo">س</div>
+        <div>
+          <h1>إدارة كتالوج سينرجي</h1>
+          <span class="sub">وضع التعديل — متل وضع المندوب</span>
+        </div>
+      </div>
+      <div class="header-meta" id="headerMeta" hidden>
+        <div><b id="count">—</b></div>
+        <div id="updated">—</div>
+      </div>
+      <button class="btn btn-ghost" id="refreshBtn" type="button" hidden>↻ تحديث</button>
+      <button class="btn btn-ghost" id="logoutBtn" type="button" hidden>خروج</button>
+    </div>
+    <div class="publish-row" id="publishRow" hidden>
+      <button class="btn" id="addBtn" type="button">＋ مادة جديدة</button>
+      <button class="btn btn-primary" id="publishBtn" type="button" disabled>
+        🚀 حفظ ونشر التعديلات
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- login -->
+  <section class="panel login-wrap" id="loginPanel">
+    <h2>🔐 تسجيل دخول الإدارة</h2>
+    <p class="muted">سجّل الدخول بحساب المدير المعتمد لتعديل مواد الكتالوج ونشرها على الموقع.</p>
+    <form id="loginForm">
+      <label class="field"><span>البريد الإلكتروني</span>
+        <input id="email" type="email" autocomplete="username" placeholder="البريد المعتمد">
+      </label>
+      <label class="field"><span>كلمة المرور</span>
+        <input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور الإدارة">
+      </label>
+      <button class="btn btn-primary" id="loginBtn" type="submit" style="width:100%;min-height:52px;font-size:1rem">
+        تسجيل الدخول
+      </button>
+    </form>
+    <div class="status" id="loginStatus">سجّل الدخول بحساب المدير المعتمد.</div>
+  </section>
+
+  <!-- app -->
+  <section id="appPanel" hidden>
+    <div class="status" id="status">تم تسجيل الدخول.</div>
+
+    <div class="banner" id="draftBanner" hidden>
+      <div class="grow" id="draftText"></div>
+      <button class="btn btn-green" id="draftRestoreBtn" type="button">استعادة المسودة</button>
+      <button class="btn btn-plain" id="draftDiscardBtn" type="button">تجاهلها</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-row">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="search" type="search" placeholder="ابحث باسم المادة أو الشركة أو الكود">
+        </div>
+      </div>
+      <div class="chips" id="brandChips" aria-label="تصفية حسب الشركة"></div>
+      <div class="vis-row" id="visRow" aria-label="تصفية حسب الظهور">
+        <button class="chip vis-chip active" type="button" data-vis="all">الكل</button>
+        <button class="chip vis-chip" type="button" data-vis="visible">👁 ظاهرة</button>
+        <button class="chip vis-chip" type="button" data-vis="hidden">🙈 مخفية</button>
+        <button class="chip warn-chip" type="button" id="suspChip">⚠ تجريبية <span class="n" id="suspCount"></span></button>
+      </div>
+      <div class="result-line" id="resultLine"></div>
+    </div>
+
+    <div class="grid" id="items"></div>
+    <p class="muted" style="text-align:center;margin-top:16px">
+      التعديلات بتنحفظ كمسودة على هالجهاز، وما بتظهر للزوار إلا بعد ما تضغط «حفظ ونشر التعديلات».
+      النقطة البرتقالية على البطاقة تعني مادة معدّلة لسا ما اننشرت.
+    </p>
+  </section>
+</main>
+
+<!-- editor sheet -->
+<div class="overlay" id="editorOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="sheet-head">
+      <h2 id="editorTitle">تعديل مادة</h2>
+      <button class="icon-btn" id="editorCloseBtn" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="form-err" id="editorError" hidden></div>
+
+      <label class="field"><span>🖼️ صورة المادة</span></label>
+      <div class="img-row">
+        <div class="img-preview" id="imgPreview"><span>📷</span></div>
+        <div class="img-actions">
+          <input type="file" id="fImageFile" accept="image/*" hidden>
+          <button class="btn btn-plain" id="pickImageBtn" type="button">📁 التقاط / اختيار صورة من الجهاز</button>
+          <input id="fImageUrl" type="url" placeholder="أو الصق رابط صورة مباشرة...">
+          <button class="btn btn-danger" id="clearImageBtn" type="button">🗑️ إزالة الصورة</button>
+          <div class="muted" id="imageNote"></div>
+        </div>
+      </div>
+
+      <label class="field"><span>اسم المادة (مطلوب)</span>
+        <input id="fName" type="text" placeholder="مثلاً: إيتي / بسكويت كومبو كاكاو 45 غ">
+      </label>
+
+      <label class="field"><span>الشركة / الماركة</span>
+        <input id="fBrand" type="text" list="brandsDataList" placeholder="اختر من القائمة أو اكتب ماركة جديدة...">
+        <datalist id="brandsDataList"></datalist>
+      </label>
+
+      <label class="field"><span>معلومات التعبئة (تظهر للزبون)</span>
+        <input id="fPack" type="text" placeholder="مثلاً: العلبة: 24 قطعة / الطرد: 4 علب">
+      </label>
+
+      <div class="grid2">
+        <label class="field"><span>الكمية بالعلبة</span>
+          <input id="fBoxQty" type="number" step="1" min="1" inputmode="numeric" placeholder="12">
+        </label>
+        <label class="field"><span>الحد الأدنى للبيع (بالقطع)</span>
+          <input id="fMin" type="number" step="1" min="1" inputmode="numeric" placeholder="1">
+        </label>
+      </div>
+
+      <div class="grid2">
+        <label class="field"><span style="color:var(--green)">💵 سعر القطعة بالدولار ($)</span>
+          <input id="fUnit" type="number" step="0.001" min="0" inputmode="decimal" placeholder="0.33">
+        </label>
+        <label class="field"><span style="color:var(--orange2)">📦 سعر العلبة بالدولار ($)</span>
+          <input id="fBox" type="number" step="0.01" min="0" inputmode="decimal" placeholder="7.92">
+        </label>
+      </div>
+      <div class="price-hint" id="priceHint">أدخل السعر لتشوف المعادل بالليرة.</div>
+      <div class="rate-row">
+        <label for="fRate">💱 سعر صرف الدولار (ل.س):</label>
+        <input id="fRate" type="number" step="50" min="1" inputmode="numeric">
+      </div>
+
+      <label class="field"><span>النكهات (اختياري — افصل بينها بفواصل)</span>
+        <input id="fFlavors" type="text" placeholder="شوكولا، فانيليا، فراولة...">
+      </label>
+
+      <div class="offer-box">
+        <label class="field" style="margin-bottom:0"><span>🔥 شارة العرض على البطاقة (اختياري)</span></label>
+        <div class="grid2" style="grid-template-columns:1fr auto">
+          <input id="fOfferBadge" type="text" placeholder="مثلاً: 🔥 عرض خاص">
+          <select id="fOfferStyle" aria-label="لون الشارة" style="width:auto;font-weight:800">
+            <option value="fire">🔴 أحمر ناري</option>
+            <option value="discount">🟢 أخضر توفير</option>
+            <option value="gift">🟣 بنفسجي هدية</option>
+            <option value="star">🟠 ذهبي مميز</option>
+            <option value="new">🔵 أزرق جديد</option>
+          </select>
+        </div>
+        <div class="presets" id="offerPresets">
+          <button class="preset" type="button" data-badge="🔥 عرض خاص" data-style="fire">🔥 عرض خاص</button>
+          <button class="preset" type="button" data-badge="📉 سعر مخفض" data-style="discount">📉 سعر مخفض</button>
+          <button class="preset" type="button" data-badge="🎁 عرض بونص مجاني" data-style="gift">🎁 عرض بونص</button>
+          <button class="preset" type="button" data-badge="⭐ الأكثر مبيعاً" data-style="star">⭐ الأكثر مبيعاً</button>
+          <button class="preset" type="button" data-badge="🆕 وصل حديثاً" data-style="new">🆕 وصل حديثاً</button>
+          <button class="preset" type="button" data-badge="" data-style="fire">✕ بدون شارة</button>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <label for="fHidden">🙈 إخفاء هذه المادة مؤقتاً عن الزبون</label>
+        <input id="fHidden" type="checkbox">
+      </div>
+
+      <details class="advanced">
+        <summary>⚙️ خيارات متقدمة</summary>
+        <div class="grid2" style="margin-top:8px">
+          <label class="field"><span>كود المادة</span>
+            <input id="fCode" type="text" placeholder="اختياري">
+          </label>
+          <label class="field"><span>ترتيب الظهور</span>
+            <input id="fSort" type="number" step="1" inputmode="numeric" placeholder="تلقائي">
+          </label>
+        </div>
+      </details>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-danger" id="deleteBtn" type="button">🗑️ حذف</button>
+      <button class="btn btn-plain" id="duplicateBtn" type="button">⧉ تكرار</button>
+      <button class="btn btn-plain" id="cancelBtn" type="button">إلغاء</button>
+      <button class="btn btn-primary" id="saveEditBtn" type="button">💾 حفظ التعديل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= config & state ================= */
+const CONFIG = window.SUPABASE_CONFIG || {};
+const $ = id => document.getElementById(id);
+const SESSION_KEY = 'synergy_admin_session';
+const DRAFT_KEY = 'synergy_admin_draft_v1';
+const RATE_KEY = 'synergy_admin_exchange_rate';
+const BUCKET = 'synergy-catalog';
+const DEFAULT_RATE = 15600;
+
+if (!CONFIG.url || !CONFIG.publishableKey) {
+  $('loginStatus').textContent =
+    'إعداد الاتصال غير مكتمل: ملف supabase-config.js لم يصل إلى الصفحة. تحقق من تحميل الملف ثم حدّث الصفحة.';
+  $('loginStatus').className = 'status err';
+  $('loginBtn').disabled = true;
+  return;
 }
-try{session=JSON.parse(sessionStorage.getItem('synergy_admin_session')||'null')}catch{}
-if(session?.access_token){verifyAdmin().then(()=>{$('loginPanel').hidden=true;$('appPanel').hidden=false;return load()}).catch(e=>{session=null;sessionStorage.removeItem('synergy_admin_session');say('loginStatus','انتهت الجلسة أو لا توجد صلاحية: '+e.message)})}
+const SB_URL = String(CONFIG.url).replace(/\/$/, '');
+const SB_KEY = CONFIG.publishableKey;
+
+let session = null;
+let products = [];          // working copy (what the owner edits)
+let baseProducts = [];      // last published snapshot from the cloud
+let baseUpdatedAt = '';     // cloud updated_at at load time
+let draftBaseUpdatedAt = '';// cloud updated_at the restored draft was based on
+let publishing = false;
+let loaded = false;
+
+const filters = { q: '', brand: 'all', vis: 'all', suspiciousOnly: false };
+
+let exchangeRate = DEFAULT_RATE;
+try {
+  const savedRate = Number(localStorage.getItem(RATE_KEY));
+  if (savedRate > 0) exchangeRate = savedRate;
+} catch (_) {}
+
+/* ================= small utils ================= */
+const clone = v => JSON.parse(JSON.stringify(v));
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+function canonical(value) {
+  return JSON.stringify(value, (_k, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.keys(v).sort().reduce((o, k) => (o[k] = v[k], o), {})
+      : v);
+}
+/* Compare products ignoring per-order fields that reset on publish. */
+function normalized(p) {
+  const x = clone(p);
+  if ('orderedQty' in x) x.orderedQty = 0;
+  if ('flavorQuantities' in x) x.flavorQuantities = {};
+  return x;
+}
+function fmtUSD(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '—';
+  return '$' + v.toFixed(v < 1 ? 3 : 2).replace(/0+$/, '').replace(/\.$/, '.0');
+}
+function fmtSYP(n) {
+  return Math.round(Number(n) || 0).toLocaleString('en-US') + ' ل.س';
+}
+function brandOf(p) { return p.brand || p.category || 'عام'; }
+function parseBoxQtyFromPack(pack) {
+  const m = String(pack || '').match(/(?:العلبة|الرزمة|الكيس|الطرد)\s*:\s*(\d+)/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+function boxQtyOf(p) {
+  return Number(p.customBoxQty) > 0 ? Number(p.customBoxQty)
+    : parseBoxQtyFromPack(p.pack)
+    || (Number(p.piecesBox) > 0 ? Number(p.piecesBox) : 0)
+    || (Number(p.minSaleQty) > 1 ? Number(p.minSaleQty) : 1);
+}
+function boxPriceOf(p) {
+  if (Number(p.customBoxPriceUSD) > 0) return Number(p.customBoxPriceUSD);
+  if (Number(p.priceBox) > 0) return Number(p.priceBox);
+  return boxQtyOf(p) * (Number(p.unitPriceUSD) || 0);
+}
+function isSuspicious(p) {
+  if (String(p.id || '').startsWith('new-')) return true;
+  if (!p.image) return true;
+  if (typeof p.image === 'string' && p.image.startsWith('data:') && p.image.length > 20480) return true;
+  return false;
+}
+function say(msg, kind) {
+  const el = $('status');
+  el.textContent = msg;
+  el.className = 'status' + (kind ? ' ' + kind : '');
+}
+function sayLogin(msg, kind) {
+  const el = $('loginStatus');
+  el.textContent = msg;
+  el.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+/* ================= dirty tracking & draft ================= */
+function computeDirty() {
+  const baseById = new Map(baseProducts.map(p => [String(p.id), p]));
+  const currentIds = new Set(products.map(p => String(p.id)));
+  const added = [], edited = [], deleted = [];
+  for (const p of products) {
+    const base = baseById.get(String(p.id));
+    if (!base) added.push(p);
+    else if (canonical(normalized(p)) !== canonical(normalized(base))) edited.push(p);
+  }
+  for (const p of baseProducts) {
+    if (!currentIds.has(String(p.id))) deleted.push(p);
+  }
+  return {
+    added, edited, deleted,
+    total: added.length + edited.length + deleted.length,
+    dirtyIds: new Set([...added, ...edited].map(p => String(p.id)))
+  };
+}
+function saveDraft() {
+  try {
+    const d = computeDirty();
+    if (!d.total) { localStorage.removeItem(DRAFT_KEY); return; }
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      savedAt: new Date().toISOString(),
+      baseUpdatedAt: draftBaseUpdatedAt || baseUpdatedAt,
+      products
+    }));
+  } catch (_) { /* quota / private mode: draft is best-effort */ }
+}
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  $('draftBanner').hidden = true;
+}
+function readDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (d && Array.isArray(d.products)) return d;
+  } catch (_) {}
+  return null;
+}
+function refreshDirtyUI() {
+  const d = computeDirty();
+  const btn = $('publishBtn');
+  btn.disabled = !d.total || publishing;
+  btn.innerHTML = d.total
+    ? '🚀 حفظ ونشر التعديلات <span class="dirty-pill">' + d.total + '</span>'
+    : '🚀 حفظ ونشر التعديلات';
+  return d;
+}
+function afterMutation(message, kind) {
+  saveDraft();
+  render();
+  if (message) say(message, kind);
+}
+
+/* ================= Supabase API ================= */
+function headers(token) {
+  return {
+    apikey: SB_KEY,
+    Authorization: 'Bearer ' + (token || SB_KEY),
+    'Content-Type': 'application/json'
+  };
+}
+async function api(path, opts) {
+  opts = opts || {};
+  const res = await fetch(SB_URL + path, {
+    ...opts,
+    headers: { ...headers(session && session.access_token), ...(opts.headers || {}) }
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch (_) {}
+  if (!res.ok) {
+    throw new Error((json && (json.message || json.msg)) || text || ('HTTP ' + res.status));
+  }
+  return json;
+}
+async function verifyAdmin() {
+  let rows;
+  try {
+    rows = await api('/rest/v1/catalog_admins?select=user_id&user_id=eq.' +
+      encodeURIComponent(session.user.id));
+  } catch (e) {
+    throw new Error('تم التحقق من كلمة المرور، لكن تعذر فحص صلاحية المدير في قاعدة البيانات: ' + e.message);
+  }
+  if (!Array.isArray(rows) || !rows.length) {
+    throw new Error('كلمة المرور صحيحة، لكن هذا الحساب غير مضاف كمدير للكتالوج. ' +
+      'أضف حسابك إلى جدول catalog_admins من Supabase SQL Editor (الأمر موجود في ملف supabase_synergy_setup.sql)، ثم سجّل الدخول مجدداً.');
+  }
+}
+function showApp() {
+  $('loginPanel').hidden = true;
+  $('appPanel').hidden = false;
+  $('headerMeta').hidden = false;
+  $('refreshBtn').hidden = false;
+  $('logoutBtn').hidden = false;
+  $('publishRow').hidden = false;
+}
+function showLogin() {
+  $('loginPanel').hidden = false;
+  $('appPanel').hidden = true;
+  $('headerMeta').hidden = true;
+  $('refreshBtn').hidden = true;
+  $('logoutBtn').hidden = true;
+  $('publishRow').hidden = true;
+}
+
+async function loadCatalog() {
+  say('جارٍ تحميل المواد من قاعدة البيانات...');
+  const rows = await api('/rest/v1/catalog_state?select=payload,updated_at&id=eq.main');
+  let message;
+  if (!rows || !rows.length) {
+    say('لا توجد نسخة سحابية بعد. جارٍ قراءة المواد الأصلية من الموقع...');
+    const source = await fetch('./index.html', { cache: 'no-store' });
+    if (!source.ok) throw new Error('تعذر قراءة الكتالوج الأصلي من index.html (HTTP ' + source.status + ').');
+    const html = await source.text();
+    const marker = '<script type="application/json" id="synergy-products-data">';
+    const start = html.indexOf(marker);
+    if (start < 0) throw new Error('لم يتم العثور على بيانات المواد الأصلية داخل index.html.');
+    const bodyStart = html.indexOf('>', start) + 1;
+    const bodyEnd = html.indexOf('<\/script>', bodyStart);
+    if (bodyStart === 0 || bodyEnd < 0) throw new Error('تعذر قراءة كتلة بيانات المواد الأصلية.');
+    const original = JSON.parse(html.slice(bodyStart, bodyEnd));
+    if (!Array.isArray(original) || !original.length) {
+      throw new Error('بيانات المواد الأصلية فارغة أو غير صالحة.');
+    }
+    baseProducts = [];
+    baseUpdatedAt = '';
+    products = clone(original);
+    message = 'لا توجد نسخة سحابية بعد — تم تحميل ' + products.length +
+      ' مادة أصلية. راجعها ثم اضغط «حفظ ونشر التعديلات» لإنشاء النسخة السحابية.';
+  } else {
+    const cloud = Array.isArray(rows[0].payload && rows[0].payload.products)
+      ? rows[0].payload.products : [];
+    baseProducts = clone(cloud);
+    baseUpdatedAt = rows[0].updated_at || '';
+    products = clone(cloud);
+    message = 'تم تحميل ' + products.length + ' مادة من النسخة المنشورة. كبس أي بطاقة لتعديلها.';
+  }
+  draftBaseUpdatedAt = '';
+  loaded = true;
+  render();
+  say(message, 'ok');
+  offerDraftRestore();
+}
+
+function offerDraftRestore() {
+  const draft = readDraft();
+  if (!draft) { $('draftBanner').hidden = true; return; }
+  const differs = canonical(draft.products.map(normalized)) !==
+    canonical(baseProducts.map(normalized));
+  if (!differs) { clearDraft(); return; }
+  const when = draft.savedAt
+    ? new Date(draft.savedAt).toLocaleString('ar') : '';
+  $('draftText').textContent =
+    '📝 عندك مسودة تعديلات محفوظة على هالجهاز' + (when ? ' من ' + when : '') +
+    ' ولسا ما اننشرت. بدك تستعيدها وتكمّل عليها؟';
+  $('draftBanner').hidden = false;
+  $('draftRestoreBtn').onclick = () => {
+    products = clone(draft.products);
+    draftBaseUpdatedAt = draft.baseUpdatedAt || '';
+    $('draftBanner').hidden = true;
+    render();
+    const d = computeDirty();
+    say('تمت استعادة المسودة: ' + d.total +
+      ' تغيير غير منشور. راجعها ثم اضغط «حفظ ونشر التعديلات».', 'warn');
+  };
+  $('draftDiscardBtn').onclick = () => {
+    clearDraft();
+    say('تم تجاهل المسودة. عم تشتغل على النسخة المنشورة.', 'ok');
+  };
+}
+
+/* ================= rendering ================= */
+function sortedProducts() {
+  const pos = new Map(products.map((p, i) => [p, i]));
+  return [...products].sort((a, b) => {
+    const ka = typeof a.sortOrder === 'number' ? a.sortOrder : 1e6 + pos.get(a);
+    const kb = typeof b.sortOrder === 'number' ? b.sortOrder : 1e6 + pos.get(b);
+    return ka - kb;
+  });
+}
+function matchesFilters(p) {
+  if (filters.brand !== 'all' && brandOf(p) !== filters.brand) return false;
+  if (filters.vis === 'hidden' && !p.isHidden) return false;
+  if (filters.vis === 'visible' && p.isHidden) return false;
+  if (filters.suspiciousOnly && !isSuspicious(p)) return false;
+  if (filters.q) {
+    const hay = [p.name, brandOf(p), p.code, p.category]
+      .filter(Boolean).join(' ').toLowerCase();
+    if (!hay.includes(filters.q)) return false;
+  }
+  return true;
+}
+function renderBrandChips() {
+  const counts = new Map();
+  for (const p of products) counts.set(brandOf(p), (counts.get(brandOf(p)) || 0) + 1);
+  const brands = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar'));
+  const box = $('brandChips');
+  box.innerHTML = '';
+  const mk = (value, label, n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (filters.brand === value ? ' active' : '');
+    b.innerHTML = esc(label) + ' <span class="n">' + n + '</span>';
+    b.onclick = () => { filters.brand = value; render(); };
+    box.appendChild(b);
+  };
+  mk('all', 'الكل', products.length);
+  for (const [brand, n] of brands) mk(brand, brand, n);
+  const susp = products.filter(isSuspicious).length;
+  $('suspCount').textContent = susp ? '(' + susp + ')' : '';
+  $('suspChip').classList.toggle('active', filters.suspiciousOnly);
+  document.querySelectorAll('.vis-chip').forEach(chip => {
+    chip.classList.toggle('active', chip.dataset.vis === filters.vis);
+  });
+  const dl = $('brandsDataList');
+  dl.innerHTML = brands.map(([b]) => '<option value="' + esc(b) + '">').join('');
+}
+function render() {
+  $('count').textContent = 'عدد المواد: ' + products.length;
+  $('updated').textContent = baseUpdatedAt
+    ? 'آخر نشر: ' + new Date(baseUpdatedAt).toLocaleString('ar')
+    : 'لا توجد نسخة منشورة بعد';
+  renderBrandChips();
+  const dirty = refreshDirtyUI();
+  const list = sortedProducts().filter(matchesFilters);
+  $('resultLine').textContent = 'عم يعرض ' + list.length + ' من ' + products.length + ' مادة' +
+    (dirty.total ? ' — عندك ' + dirty.total + ' تغيير غير منشور' : '');
+  const box = $('items');
+  box.innerHTML = '';
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">لا توجد مواد مطابقة.<br>جرّب تغيير البحث أو الفلتر.</div>';
+    return;
+  }
+  for (const p of list) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card';
+    card.dataset.id = String(p.id);
+    const qty = boxQtyOf(p);
+    let badges = '';
+    if (p.offerBadge) {
+      badges += '<span class="badge badge-offer-' + esc(p.offerStyle || 'fire') + '">' +
+        esc(p.offerBadge) + '</span>';
+    }
+    if (p.isHidden) badges += '<span class="badge badge-hidden">🙈 مخفية</span>';
+    if (isSuspicious(p)) badges += '<span class="badge badge-susp">⚠ تجريبية؟</span>';
+    card.innerHTML =
+      (dirty.dirtyIds.has(String(p.id)) ? '<span class="dirty-dot" title="معدّلة ولسا ما اننشرت"></span>' : '') +
+      (p.image
+        ? '<img alt="" loading="lazy" src="' + esc(p.image) + '">'
+        : '<div class="no-img">بدون صورة</div>') +
+      '<div class="name">' + esc(p.name || 'مادة بدون اسم') + '</div>' +
+      '<div class="brand-name">' + esc(brandOf(p)) + '</div>' + badges +
+      '<div class="prices"><span class="unit">القطعة ' + fmtUSD(p.unitPriceUSD) + '</span>' +
+      '<br><span class="box">العلبة (' + qty + ') ' + fmtUSD(boxPriceOf(p)) + '</span></div>';
+    const img = card.querySelector('img');
+    if (img) img.onerror = () => {
+      const d = document.createElement('div');
+      d.className = 'no-img'; d.textContent = 'الصورة ما عم تتحمل';
+      img.replaceWith(d);
+    };
+    card.onclick = () => openEditor(String(p.id), false);
+    box.appendChild(card);
+  }
+}
+
+/* ================= editor sheet ================= */
+let editingId = null;      // id of product in the sheet
+let editingIsNew = false;  // brand-new / duplicated, not yet saved
+let editingImage = '';     // current image value (url, asset path, or data:)
+let editorSnapshot = '';   // form state at open, to detect unsaved changes
+
+function findProduct(id) {
+  return products.find(p => String(p.id) === String(id)) || null;
+}
+function formState() {
+  return JSON.stringify([
+    $('fName').value, $('fBrand').value, $('fPack').value, $('fBoxQty').value,
+    $('fMin').value, $('fUnit').value, $('fBox').value, $('fFlavors').value,
+    $('fOfferBadge').value, $('fOfferStyle').value, $('fHidden').checked,
+    $('fCode').value, $('fSort').value, editingImage
+  ]);
+}
+function editorModified() {
+  return editingId !== null && formState() !== editorSnapshot;
+}
+function setEditorError(msg) {
+  const el = $('editorError');
+  el.hidden = !msg;
+  el.textContent = msg || '';
+  if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function updateImagePreview() {
+  const box = $('imgPreview');
+  if (editingImage) {
+    box.innerHTML = '<img alt="معاينة صورة المادة" src="' + esc(editingImage) + '">';
+    const img = box.querySelector('img');
+    img.onerror = () => { box.innerHTML = '<span>⚠️</span>'; };
+  } else {
+    box.innerHTML = '<span>📷</span>';
+  }
+  $('clearImageBtn').hidden = !editingImage;
+  $('imageNote').textContent = editingImage && editingImage.startsWith('data:')
+    ? 'صورة جديدة جاهزة — بتنرفع على مخزن الصور وقت النشر، وما بتتضمّن بقلب البيانات.'
+    : '';
+}
+function currentBoxQty() {
+  const q = parseInt($('fBoxQty').value, 10);
+  return Number.isInteger(q) && q > 0 ? q : 1;
+}
+function updatePriceHint() {
+  const unit = parseFloat($('fUnit').value);
+  const box = parseFloat($('fBox').value);
+  const qty = currentBoxQty();
+  if (Number.isFinite(unit) && unit > 0) {
+    const boxVal = Number.isFinite(box) && box > 0 ? box : unit * qty;
+    $('priceHint').textContent =
+      'القطعة: ' + fmtSYP(unit * exchangeRate) + ' (' + fmtUSD(unit) + ')' +
+      '  |  العلبة (' + qty + ' قطعة): ' + fmtSYP(boxVal * exchangeRate) +
+      ' (' + fmtUSD(boxVal) + ')';
+  } else {
+    $('priceHint').textContent = 'أدخل سعر القطعة أو العلبة لتشوف المعادل بالليرة.';
+  }
+}
+function openEditor(id, isNew) {
+  const p = findProduct(id);
+  if (!p) return;
+  editingId = String(p.id);
+  editingIsNew = !!isNew;
+  editingImage = p.image || '';
+  $('editorTitle').textContent = isNew
+    ? '➕ مادة جديدة'
+    : '✏️ تعديل: ' + (p.name || 'مادة');
+  $('fName').value = p.name || '';
+  $('fBrand').value = brandOf(p) === 'عام' && isNew ? '' : brandOf(p);
+  $('fPack').value = p.pack || '';
+  $('fBoxQty').value = boxQtyOf(p);
+  $('fMin').value = p.minSaleQty || 1;
+  $('fUnit').value = p.unitPriceUSD != null ? p.unitPriceUSD : '';
+  $('fBox').value = boxPriceOf(p) ? Number(boxPriceOf(p).toFixed(2)) : '';
+  $('fFlavors').value = (p.flavors || []).join('، ');
+  $('fOfferBadge').value = p.offerBadge || '';
+  $('fOfferStyle').value = p.offerStyle || 'fire';
+  $('fHidden').checked = !!p.isHidden;
+  $('fCode').value = p.code || '';
+  $('fSort').value = p.sortOrder != null ? p.sortOrder : '';
+  $('fRate').value = exchangeRate;
+  $('fImageUrl').value =
+    editingImage && !editingImage.startsWith('data:') ? editingImage : '';
+  $('fImageFile').value = '';
+  setEditorError('');
+  updateImagePreview();
+  updatePriceHint();
+  editorSnapshot = formState();
+  $('editorOverlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (isNew) setTimeout(() => $('fName').focus(), 60);
+}
+function closeEditor(force) {
+  if (!force && editorModified()) {
+    if (!confirm('عندك تعديلات بهالمادة لسا ما انحفظت. بدك تطلع بدون حفظ؟')) return false;
+  }
+  if (editingIsNew && editingId !== null) {
+    /* A brand-new product that was never saved must not linger as a placeholder. */
+    products = products.filter(p => String(p.id) !== editingId);
+    afterMutation();
+  }
+  editingId = null;
+  editingIsNew = false;
+  editingImage = '';
+  $('editorOverlay').hidden = true;
+  document.body.style.overflow = '';
+  return true;
+}
+function validateAndApply() {
+  const p = findProduct(editingId);
+  if (!p) return false;
+  const name = $('fName').value.trim();
+  const brand = $('fBrand').value.trim() || 'عام';
+  const pack = $('fPack').value.trim() || 'البيع بالقطعة';
+  const qtyRaw = $('fBoxQty').value.trim();
+  const qty = qtyRaw === '' ? 1 : Number(qtyRaw);
+  const unitRaw = $('fUnit').value.trim();
+  const boxRaw = $('fBox').value.trim();
+  let unit = unitRaw === '' ? NaN : Number(unitRaw);
+  let box = boxRaw === '' ? NaN : Number(boxRaw);
+  const minRaw = $('fMin').value.trim();
+  const minSale = minRaw === '' ? 1 : Number(minRaw);
+  const sortRaw = $('fSort').value.trim();
+
+  if (!name) { setEditorError('⚠️ أدخل اسم المادة أولاً.'); $('fName').focus(); return false; }
+  if (!Number.isInteger(qty) || qty < 1) {
+    setEditorError('⚠️ الكمية بالعلبة لازم تكون رقماً صحيحاً لا يقل عن 1.');
+    $('fBoxQty').focus(); return false;
+  }
+  if ((!Number.isFinite(unit) || unit <= 0) && Number.isFinite(box) && box > 0) {
+    unit = box / qty;
+  }
+  if (!Number.isFinite(unit) || unit <= 0) {
+    setEditorError('⚠️ أدخل سعر قطعة أو سعر علبة صحيحاً بالدولار (أكبر من صفر).');
+    $('fUnit').focus(); return false;
+  }
+  if (boxRaw !== '' && (!Number.isFinite(box) || box <= 0)) {
+    setEditorError('⚠️ سعر العلبة لازم يكون أكبر من صفر، أو اتركه فاضياً ليُحسب من سعر القطعة.');
+    $('fBox').focus(); return false;
+  }
+  if (!Number.isFinite(box) || box <= 0) box = unit * qty;
+  if (!Number.isInteger(minSale) || minSale < 1) {
+    setEditorError('⚠️ الحد الأدنى للبيع لازم يكون رقماً صحيحاً لا يقل عن 1.');
+    $('fMin').focus(); return false;
+  }
+  if (sortRaw !== '' && !Number.isFinite(Number(sortRaw))) {
+    setEditorError('⚠️ ترتيب الظهور لازم يكون رقماً، أو اتركه فاضياً.');
+    $('fSort').focus(); return false;
+  }
+  setEditorError('');
+
+  const flavors = $('fFlavors').value.trim()
+    ? $('fFlavors').value.split(/[,،]/).map(s => s.trim()).filter(Boolean)
+    : [];
+  const oldFlavors = p.flavors || [];
+  if (p.flavorImages && oldFlavors.length === flavors.length) {
+    const moved = { ...p.flavorImages };
+    oldFlavors.forEach((oldName, i) => {
+      const newName = flavors[i];
+      if (oldName !== newName && oldName in moved && !(newName in moved)) {
+        moved[newName] = moved[oldName];
+        delete moved[oldName];
+      }
+    });
+    p.flavorImages = moved;
+  }
+
+  /* Preserve every unknown field; only touch what the form owns. */
+  p.name = name;
+  p.brand = brand;
+  p.category = brand;
+  p.pack = pack;
+  p.unitPriceUSD = Number(unit.toFixed(4));
+  p.customBoxPriceUSD = Number(box.toFixed(2));
+  p.customBoxQty = qty;
+  if ('pricePiece' in p) p.pricePiece = p.unitPriceUSD;
+  if ('priceBox' in p) p.priceBox = p.customBoxPriceUSD;
+  if ('piecesBox' in p) p.piecesBox = qty;
+  if ('basePrice' in p) p.basePrice = p.customBoxPriceUSD;
+  p.minSaleQty = minSale;
+  p.minSaleNote = minSale + ' قطعة';
+  p.flavors = flavors;
+  p.selectedFlavor = flavors.length
+    ? (flavors.includes(p.selectedFlavor) ? p.selectedFlavor : flavors[0])
+    : null;
+  p.image = editingImage;
+  p.code = $('fCode').value.trim();
+  if (sortRaw === '') delete p.sortOrder; else p.sortOrder = Number(sortRaw);
+  const badge = $('fOfferBadge').value.trim();
+  if (badge) { p.offerBadge = badge; p.offerStyle = $('fOfferStyle').value; }
+  else { delete p.offerBadge; delete p.offerStyle; }
+  if ($('fHidden').checked) {
+    p.isHidden = true;
+    p.orderedQty = 0;
+    p.flavorQuantities = {};
+  } else {
+    delete p.isHidden;
+  }
+  return true;
+}
+function saveEditor() {
+  const wasNew = editingIsNew;
+  if (!validateAndApply()) return;
+  const p = findProduct(editingId);
+  editingIsNew = false; /* saved now: closing must not remove it */
+  closeEditor(true);
+  const d = computeDirty();
+  afterMutation(
+    '💾 انحفظ تعديل «' + (p ? p.name : '') + '»' + (wasNew ? ' كمادة جديدة' : '') +
+    ' على هالجهاز. ' + (d.total
+      ? 'عندك ' + d.total + ' تغيير غير منشور — اضغط «حفظ ونشر التعديلات» فوق لينزل على الموقع.'
+      : ''),
+    'ok');
+}
+function deleteEditing() {
+  const p = findProduct(editingId);
+  if (!p) return;
+  if (!confirm('تأكيد حذف «' + (p.name || 'هالمادة') + '» نهائياً من الكتالوج؟\n' +
+      'الحذف بيصير فعلي على الموقع بعد النشر، وقبل النشر فيك تتراجع بتجاهل المسودة.')) return;
+  const name = p.name;
+  products = products.filter(x => String(x.id) !== editingId);
+  editingIsNew = false;
+  closeEditor(true);
+  afterMutation('🗑️ انحذفت «' + name + '» من المسودة. اضغط «حفظ ونشر التعديلات» لتأكيد الحذف على الموقع.', 'warn');
+}
+function duplicateEditing() {
+  const p = findProduct(editingId);
+  if (!p) return;
+  if (editingIsNew) {
+    setEditorError('⚠️ احفظ هالمادة الجديدة أولاً، وبعدين فيك تكررها.');
+    return;
+  }
+  if (editorModified()) {
+    if (!confirm('عندك تعديلات غير محفوظة بهالمادة. التكرار رح ينسخ النسخة المحفوظة الأخيرة. متابعة؟')) return;
+  }
+  const copy = clone(p);
+  copy.id = 'p-' + Date.now();
+  copy.name = (p.name || 'مادة') + ' (نسخة)';
+  copy.orderedQty = 0;
+  copy.flavorQuantities = {};
+  delete copy.sortOrder;
+  const idx = products.findIndex(x => String(x.id) === editingId);
+  products.splice(idx + 1, 0, copy);
+  editingIsNew = false;
+  closeEditor(true);
+  render();
+  openEditor(copy.id, true);
+  say('⧉ انعملت نسخة من «' + p.name + '». عدّلها واحفظها، أو ألغي لحذف النسخة.', 'warn');
+}
+function addProduct() {
+  const p = {
+    id: 'p-' + Date.now(),
+    name: '', brand: filters.brand !== 'all' ? filters.brand : 'عام',
+    category: filters.brand !== 'all' ? filters.brand : 'عام',
+    code: '', pack: 'العلبة: 12 قطعة', unitPriceUSD: null,
+    minSaleQty: 1, minSaleNote: '1 قطعة',
+    flavors: [], flavorQuantities: {}, selectedFlavor: null,
+    orderedQty: 0, image: ''
+  };
+  products.push(p);
+  render();
+  openEditor(p.id, true);
+}
+
+/* image compression: max 900px, webp/jpeg ~0.82 */
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 900;
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        let out = canvas.toDataURL('image/webp', 0.82);
+        if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', 0.82);
+        resolve(out);
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('تعذر قراءة الصورة')); };
+    img.src = url;
+  });
+}
+
+/* ================= publish ================= */
+function dataUrlToBytes(dataUrl) {
+  const m = String(dataUrl).match(/^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i);
+  if (!m) return null;
+  const mime = m[1].toLowerCase();
+  const binary = atob(m[2]);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return { mime, bytes };
+}
+async function uploadDataImage(dataUrl, productId, label) {
+  const parsed = dataUrlToBytes(dataUrl);
+  if (!parsed) throw new Error('صورة «' + label + '» بصيغة غير مدعومة للرفع.');
+  const subtype = parsed.mime.split('/')[1];
+  const ext = subtype === 'jpeg' ? 'jpg' : subtype;
+  const safeId = String(productId).replace(/[^a-zA-Z0-9_-]/g, '_') || 'item';
+  const path = 'products/' + safeId + '/' + Date.now() + '-' +
+    Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const res = await fetch(SB_URL + '/storage/v1/object/' + BUCKET + '/' + path, {
+    method: 'POST',
+    headers: {
+      apikey: SB_KEY,
+      Authorization: 'Bearer ' + session.access_token,
+      'Content-Type': parsed.mime,
+      'x-upsert': 'true'
+    },
+    body: parsed.bytes
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error('تعذر رفع صورة «' + label + '» على مخزن الصور (HTTP ' +
+      res.status + '). ما اننشر شي حتى ما تتضمّن الصورة بقلب البيانات. ' + text.slice(0, 160));
+  }
+  return SB_URL + '/storage/v1/object/public/' + BUCKET + '/' + path;
+}
+/* Replace every embedded data: image with a storage URL. Throws on failure. */
+async function externalizeImages(list) {
+  let uploaded = 0;
+  for (const p of list) {
+    if (typeof p.image === 'string' && p.image.startsWith('data:')) {
+      p.image = await uploadDataImage(p.image, p.id, p.name || p.id);
+      uploaded++;
+    }
+    if (p.flavorImages && typeof p.flavorImages === 'object') {
+      for (const flavor of Object.keys(p.flavorImages)) {
+        const v = p.flavorImages[flavor];
+        if (typeof v === 'string' && v.startsWith('data:')) {
+          p.flavorImages[flavor] = await uploadDataImage(
+            v, p.id, (p.name || p.id) + ' — ' + flavor);
+          uploaded++;
+        }
+      }
+    }
+  }
+  return uploaded;
+}
+async function publish() {
+  if (!session || publishing) return;
+  const d = computeDirty();
+  if (!d.total) { say('ما في تعديلات غير منشورة.', 'ok'); return; }
+  const summary =
+    'رح يننشر على الموقع للكل:\n' +
+    '• مواد جديدة: ' + d.added.length + '\n' +
+    '• مواد معدّلة: ' + d.edited.length + '\n' +
+    '• مواد محذوفة: ' + d.deleted.length + '\n\nمتابعة النشر؟';
+  if (!confirm(summary)) return;
+
+  publishing = true;
+  refreshDirtyUI();
+  const btn = $('publishBtn');
+  btn.textContent = '⏳ جارٍ النشر...';
+  try {
+    /* Someone else may have published since we loaded / drafted. */
+    const check = await api('/rest/v1/catalog_state?select=updated_at&id=eq.main');
+    const cloudUpdatedAt = check && check[0] ? check[0].updated_at : '';
+    const basedOn = draftBaseUpdatedAt || baseUpdatedAt;
+    if (basedOn && cloudUpdatedAt && cloudUpdatedAt !== basedOn) {
+      const ok = confirm(
+        '⚠️ تنبيه: الكتالوج المنشور تغيّر من وقت ما فتحت لوحة الإدارة' +
+        ' (آخر نشر: ' + new Date(cloudUpdatedAt).toLocaleString('ar') + ').\n' +
+        'إذا كمّلت، تعديلاتك رح تستبدل النسخة المنشورة الحالية. متابعة؟');
+      if (!ok) {
+        say('توقف النشر. اضغط «تحديث» لتشوف أحدث نسخة منشورة قبل ما تنشر.', 'warn');
+        return;
+      }
+    }
+
+    const toPublish = products.map(p => {
+      const x = clone(p);
+      if ('orderedQty' in x) x.orderedQty = 0;
+      if ('flavorQuantities' in x) x.flavorQuantities = {};
+      return x;
+    });
+    say('جارٍ رفع الصور الجديدة على مخزن الصور...');
+    const uploaded = await externalizeImages(toPublish);
+
+    const payload = {
+      products: toPublish, version: 2, source: 'synergy-catalog',
+      savedAt: new Date().toISOString()
+    };
+    const stamp = new Date().toISOString();
+    say('جارٍ نشر الكتالوج...');
+    await api('/rest/v1/catalog_state?on_conflict=id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({
+        id: 'main', payload, updated_at: stamp, updated_by: session.user.id
+      })
+    });
+
+    say('انبعتت البيانات. جارٍ قراءة النسخة المنشورة للتحقق...');
+    const rows = await api('/rest/v1/catalog_state?select=payload,updated_at&id=eq.main');
+    if (!Array.isArray(rows) || rows.length !== 1 ||
+        !Array.isArray(rows[0].payload && rows[0].payload.products)) {
+      throw new Error('لم تصل نسخة صالحة من قاعدة البيانات بعد الحفظ.');
+    }
+    if (canonical(rows[0].payload) !== canonical(payload)) {
+      throw new Error('التحقق فشل: النسخة المقروءة لا تطابق البيانات التي أُرسلت. ' +
+        'ما اعتبرت النشر ناجحاً؛ اضغط «تحديث» وافحص النسخة قبل أي تعديل جديد.');
+    }
+    products = clone(rows[0].payload.products);
+    baseProducts = clone(rows[0].payload.products);
+    baseUpdatedAt = rows[0].updated_at || stamp;
+    draftBaseUpdatedAt = '';
+    clearDraft();
+    render();
+    say('✅ تم النشر والتحقق بنجاح. عدد المواد: ' + products.length +
+      (uploaded ? ' — وانرفعت ' + uploaded + ' صورة على مخزن الصور.' : '') +
+      ' النسخة المنشورة مطابقة لتعديلاتك.', 'ok');
+  } catch (e) {
+    say('تعذر إتمام النشر: ' + (e.message || 'خطأ غير معروف') +
+      '\nتعديلاتك لسا محفوظة كمسودة على هالجهاز.', 'err');
+  } finally {
+    publishing = false;
+    refreshDirtyUI();
+  }
+}
+
+/* ================= events ================= */
+$('loginForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  if (!email || !password) { sayLogin('أدخل البريد وكلمة المرور.', 'err'); return; }
+  const btn = $('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'جارٍ التحقق...';
+  sayLogin('جارٍ الاتصال بخدمة تسجيل الدخول...');
+  try {
+    const res = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    let auth = {};
+    try { auth = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      const code = auth.error_code || auth.code || '';
+      const msg = auth.msg || auth.message || auth.error_description || '';
+      if (code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) {
+        throw new Error('البريد الإلكتروني غير مؤكّد. أكّده من Supabase Authentication ثم أعد المحاولة.');
+      }
+      if (res.status === 400 || /invalid login credentials/i.test(msg)) {
+        throw new Error('البريد أو كلمة المرور غير صحيحة.');
+      }
+      throw new Error(msg || ('تعذر تسجيل الدخول (HTTP ' + res.status + ').'));
+    }
+    if (!auth.access_token || !auth.user || !auth.user.id) {
+      throw new Error('استجابة تسجيل الدخول غير مكتملة من Supabase.');
+    }
+    session = auth;
+    sayLogin('تم التحقق من كلمة المرور. جارٍ فحص صلاحية المدير...');
+    await verifyAdmin();
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+    $('password').value = '';
+    showApp();
+    await loadCatalog();
+  } catch (e) {
+    session = null;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+    showLogin();
+    sayLogin('تعذر الدخول: ' + (e.message || 'خطأ غير معروف'), 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'تسجيل الدخول';
+  }
+});
+$('logoutBtn').onclick = () => {
+  const d = computeDirty();
+  if (d.total && !confirm('عندك ' + d.total +
+      ' تغيير غير منشور. رح يضل محفوظ كمسودة على هالجهاز. تسجيل خروج؟')) return;
+  session = null;
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+  showLogin();
+  sayLogin('تم تسجيل الخروج.', 'ok');
+};
+$('refreshBtn').onclick = async () => {
+  const d = computeDirty();
+  if (d.total && !confirm('عندك ' + d.total +
+      ' تغيير غير منشور، والتحديث رح يرجعك للنسخة المنشورة (المسودة بتضل محفوظة). متابعة؟')) return;
+  try { await loadCatalog(); }
+  catch (e) { say('تعذر التحديث: ' + e.message, 'err'); }
+};
+$('publishBtn').onclick = publish;
+$('addBtn').onclick = addProduct;
+$('search').addEventListener('input', () => {
+  filters.q = $('search').value.trim().toLowerCase();
+  render();
+});
+document.querySelectorAll('.vis-chip').forEach(chip => {
+  chip.onclick = () => { filters.vis = chip.dataset.vis; render(); };
+});
+$('suspChip').onclick = () => {
+  filters.suspiciousOnly = !filters.suspiciousOnly;
+  render();
+  if (filters.suspiciousOnly) {
+    say('⚠ عم يعرض المواد المشبوهة: أسماء تجريبية، بدون صورة، أو صورة مضمّنة كبيرة. ' +
+      'كبس أي بطاقة لحذفها أو تصليحها، وبعدين انشر.', 'warn');
+  }
+};
+
+/* editor events */
+$('editorCloseBtn').onclick = () => closeEditor(false);
+$('cancelBtn').onclick = () => closeEditor(false);
+$('saveEditBtn').onclick = saveEditor;
+$('deleteBtn').onclick = deleteEditing;
+$('duplicateBtn').onclick = duplicateEditing;
+$('editorOverlay').addEventListener('click', ev => {
+  if (ev.target === $('editorOverlay')) closeEditor(false);
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !$('editorOverlay').hidden) closeEditor(false);
+});
+$('fUnit').addEventListener('input', () => {
+  const unit = parseFloat($('fUnit').value);
+  if (Number.isFinite(unit) && unit > 0) {
+    $('fBox').value = (unit * currentBoxQty()).toFixed(2);
+  }
+  updatePriceHint();
+});
+$('fBox').addEventListener('input', () => {
+  const box = parseFloat($('fBox').value);
+  if (Number.isFinite(box) && box > 0) {
+    $('fUnit').value = Number((box / currentBoxQty()).toFixed(4));
+  }
+  updatePriceHint();
+});
+$('fBoxQty').addEventListener('input', () => {
+  const unit = parseFloat($('fUnit').value);
+  if (Number.isFinite(unit) && unit > 0) {
+    $('fBox').value = (unit * currentBoxQty()).toFixed(2);
+  }
+  updatePriceHint();
+});
+$('fPack').addEventListener('input', () => {
+  const q = parseBoxQtyFromPack($('fPack').value);
+  if (q > 0 && String(q) !== $('fBoxQty').value) {
+    $('fBoxQty').value = q;
+    const unit = parseFloat($('fUnit').value);
+    if (Number.isFinite(unit) && unit > 0) {
+      $('fBox').value = (unit * q).toFixed(2);
+    }
+  }
+  updatePriceHint();
+});
+$('fRate').addEventListener('input', () => {
+  const r = Number($('fRate').value);
+  if (r > 0) {
+    exchangeRate = r;
+    try { localStorage.setItem(RATE_KEY, String(r)); } catch (_) {}
+  }
+  updatePriceHint();
+});
+$('pickImageBtn').onclick = () => $('fImageFile').click();
+$('fImageFile').addEventListener('change', async () => {
+  const file = $('fImageFile').files && $('fImageFile').files[0];
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) {
+    setEditorError('⚠️ الصورة أكبر من 15 ميغابايت. اختر صورة أصغر.');
+    return;
+  }
+  try {
+    setEditorError('');
+    editingImage = await compressImageFile(file);
+    $('fImageUrl').value = '';
+    updateImagePreview();
+  } catch (e) {
+    setEditorError('⚠️ تعذر معالجة الصورة: ' + e.message);
+  }
+});
+$('fImageUrl').addEventListener('input', () => {
+  editingImage = $('fImageUrl').value.trim();
+  updateImagePreview();
+});
+$('clearImageBtn').onclick = () => {
+  editingImage = '';
+  $('fImageUrl').value = '';
+  $('fImageFile').value = '';
+  updateImagePreview();
+};
+$('offerPresets').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-badge]');
+  if (!b) return;
+  $('fOfferBadge').value = b.dataset.badge;
+  $('fOfferStyle').value = b.dataset.style;
+});
+window.addEventListener('beforeunload', ev => {
+  if (loaded && computeDirty().total) {
+    ev.preventDefault();
+    ev.returnValue = '';
+  }
+});
+
+/* ================= init ================= */
+try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); }
+catch (_) { session = null; }
+if (session && session.access_token && session.user && session.user.id) {
+  verifyAdmin()
+    .then(() => { showApp(); return loadCatalog(); })
+    .catch(e => {
+      session = null;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+      showLogin();
+      sayLogin('انتهت الجلسة أو لا توجد صلاحية: ' + e.message, 'err');
+    });
+}
+
+/* Small read-only hooks for local testing; no credentials exposed. */
+window.SynergyAdmin = {
+  getProducts: () => clone(products),
+  getDirty: () => {
+    const d = computeDirty();
+    return { added: d.added.length, edited: d.edited.length,
+             deleted: d.deleted.length, total: d.total };
+  },
+  isSuspicious, boxQtyOf, boxPriceOf
+};
 })();
-</script></body></html>
+</script>
+</body>
+</html>
